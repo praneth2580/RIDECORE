@@ -1952,35 +1952,46 @@ button.rc-banner {
 }
 
 /* ── Keys: a device's controls, one big square each ─────── */
-
-/* As many across as fit: two in portrait, four or five in landscape. */
+/* Two across in portrait, three in landscape. Every key is as big as its screen lets it
+   be, and its words follow: each key is a container, and its label is sized from the
+   key's width so the longest word on a key ("Mounted", 4.4 em in Lexend) always fits
+   whole. So nothing breaks mid-word, spills or overlaps, from a 360 px phone up. */
 .rc-keys {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.5rem 1.25rem;
+  gap: clamp(0.75rem, 3.5vmin, 1.5rem) clamp(0.75rem, 3vmin, 1.25rem);
 }
 
 .rc-key-wrap {
   display: grid;
+  min-width: 0;
 }
 
 .rc-key {
+  /* The room for words: the key's inside (cqi is measured inside its padding), less its
+     icon in landscape. */
+  --rc-key-pad: 1rem;
+  --rc-key-icon: clamp(2.4rem, 24cqi, 3.5rem);
+  --rc-key-room: 100cqi;
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 0.6rem;
+  gap: 0.5rem;
   width: 100%;
-  min-height: 9.5rem;
-  padding: 1.1rem 1.2rem;
+  min-width: 0;
+  min-height: var(--rc-target-min);
+  padding: 0.9rem var(--rc-key-pad);
+  overflow: hidden;
   border: none;
-  border-radius: 30px;
+  border-radius: 28px;
   background: var(--rc-tile);
   color: var(--rc-text);
   font: inherit;
   text-align: left;
   cursor: pointer;
+  container-type: inline-size;
   -webkit-touch-callout: none;
   transition: transform 80ms ease, background 150ms ease;
 }
@@ -1989,12 +2000,13 @@ button.rc-banner {
   transform: scale(0.97);
 }
 
-/* Off: grey. On: the icon lit lime, the state in lime. Readable at a glance. */
+/* Off: grey. On: the icon lit lime, the state in the accent. Readable at a glance. */
 .rc-key-icon {
   display: grid;
+  flex-shrink: 0;
   place-items: center;
-  width: 3.1rem;
-  height: 3.1rem;
+  width: var(--rc-key-icon);
+  height: var(--rc-key-icon);
   border-radius: 50%;
   background: var(--rc-raised);
   color: var(--rc-copy);
@@ -2002,8 +2014,8 @@ button.rc-banner {
 }
 
 .rc-key-icon svg {
-  width: 30px;
-  height: 30px;
+  width: 56%;
+  height: 56%;
 }
 
 .rc-key[data-on] .rc-key-icon {
@@ -2014,24 +2026,19 @@ button.rc-banner {
 .rc-key-text {
   display: flex;
   flex-direction: column;
-  max-width: 100%;
+  gap: 0.15rem;
+  width: 100%;
   min-width: 0;
 }
 
-.rc-key-text small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* A place's name may take two lines. */
+/* Up to two lines; a word too long for any key (a place's name) wraps, not spills. */
 .rc-key-text b {
   display: -webkit-box;
   overflow: hidden;
-  font-size: 26px;
+  font-size: clamp(18px, calc(var(--rc-key-room) / 4.6), 34px);
   font-weight: 600;
-  line-height: 1.1;
-  overflow-wrap: anywhere;
+  line-height: 1.12;
+  overflow-wrap: break-word;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
@@ -2040,75 +2047,78 @@ button.rc-banner {
   color: var(--rc-copy);
 }
 
-.rc-key-text small {
-  color: var(--rc-muted);
-  font-size: var(--rc-type-label);
+.rc-key-state {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  min-width: 0;
+  font-size: clamp(15px, calc(var(--rc-key-room) / 5.6), 26px);
 }
 
-.rc-key[data-on] .rc-key-text small {
+.rc-key-state small {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--rc-muted);
+  font-size: 1em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rc-key[data-on] .rc-key-state small {
   color: var(--rc-ink);
 }
 
-/* A key with a few values: rising bars, lit up to the one set. */
+/* A key with a few values: rising bars beside the value, lit up to the one set. */
 .rc-key-steps {
-  position: absolute;
-  top: 1.4rem;
-  right: 1.4rem;
   display: flex;
+  flex-shrink: 0;
   align-items: flex-end;
-  gap: 5px;
-  height: 28px;
+  gap: 0.18em;
+  height: 0.9em;
 }
 
 .rc-key-steps i {
-  width: 8px;
-  border-radius: 3px;
+  width: 0.28em;
+  border-radius: 2px;
   background: var(--rc-raised);
 }
 
 .rc-key-steps i:nth-child(1) {
-  height: 12px;
+  height: 40%;
 }
 
 .rc-key-steps i:nth-child(2) {
-  height: 20px;
+  height: 70%;
 }
 
 .rc-key-steps i:nth-child(3) {
-  height: 28px;
+  height: 100%;
 }
 
 .rc-key-steps i[data-on] {
   background: var(--rc-lime);
 }
 
-/* Landscape is short: the icon beside its word, so more keys fit on a screen. */
+/* Landscape is short: the icon beside its words, three keys across. */
 @media (orientation: landscape) {
   .rc-keys {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .rc-key {
+    --rc-key-pad: 0.9rem;
+    --rc-key-icon: clamp(2.25rem, 19cqi, 3.25rem);
+    --rc-key-room: calc(100cqi - var(--rc-key-icon) - 0.75rem);
     flex-direction: row;
     align-items: center;
     justify-content: flex-start;
-    gap: 1rem;
-    min-height: var(--rc-target-min);
-    padding: 0.9rem 1.25rem;
+    gap: 0.75rem;
+    padding: 0.6rem var(--rc-key-pad);
   }
 
   .rc-key-icon {
-    flex-shrink: 0;
-  }
-
-  .rc-key-steps {
-    top: 50%;
-    right: 1.25rem;
-    transform: translateY(-50%);
-  }
-
-  .rc-key:has(.rc-key-steps) {
-    padding-right: 3.5rem;
+    width: var(--rc-key-icon);
+    height: var(--rc-key-icon);
   }
 }
 
@@ -3552,72 +3562,6 @@ button.rc-banner {
   text-align: left;
 }
 
-/* Riding, the music page is the player alone, across the screen. */
-@media (orientation: landscape) {
-  .rc-music:not(:has(.rc-music-radio)) {
-    grid-template-columns: minmax(0, 36rem);
-    justify-content: center;
-  }
-
-  /* Landscape is short: Settings' pages go without the page's own name (each page has
-     its own), the handle slimmer, so two rows of three keys fit. */
-  .rc-page:has(.rc-settings-sheet) .rc-page-head {
-    display: none;
-  }
-
-  .rc-settings-sheet > .rc-section:first-child {
-    margin: 0 0.3rem 0.6rem;
-  }
-
-  .rc-page:has(.rc-settings-sheet) {
-    padding-top: 0.4rem;
-  }
-
-  .rc-settings-sheet {
-    padding-bottom: 0.5rem;
-  }
-
-  .rc-settings-sheet > .rc-keys {
-    row-gap: 1rem;
-  }
-
-  .rc-page-body > .rc-pager[data-axis='x'] > .rc-pager-dots {
-    top: 0.6rem;
-  }
-
-  .rc-empty-icon {
-    width: 4.5rem;
-    height: 4.5rem;
-    margin-bottom: 0.25rem;
-  }
-
-  .rc-empty-title {
-    font-size: 28px;
-  }
-
-  .rc-handle {
-    min-height: 3.5rem;
-  }
-
-  .rc-page-head p {
-    font-size: var(--rc-type-label);
-  }
-
-  .rc-page-head {
-    margin-bottom: 0.75rem;
-  }
-
-  .rc-player-art {
-    width: 5rem;
-    height: 5rem;
-  }
-
-  .rc-transport .rc-transport-play {
-    width: 7.5rem;
-    height: 7.5rem;
-  }
-}
-
 /* Riding, the keys left on a screen come first, the lock under them. */
 .rc-keys + .rc-locked {
   margin-top: 2rem;
@@ -3634,8 +3578,83 @@ button.rc-banner {
 }
 
 .rc-settings-sheet {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   overflow: hidden;
-  padding: 0 0.2rem 2rem;
+  padding: 0 0.2rem 0.75rem;
+}
+
+/* The keys share the page's height: three rows in portrait, two in landscape. */
+.rc-settings-sheet[data-fill] > .rc-keys {
+  flex: 1 1 0;
+  min-height: 0;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+}
+
+/* Phone's page scrolls (its offline maps list opens under the keys): the keys fill
+   the screen first, the list below them. */
+.rc-settings-sheet[data-fill][data-scroll] > .rc-keys {
+  flex: 1 0 0;
+  min-height: 20rem;
+}
+
+/* Its name clear of the page dots beside it. */
+.rc-settings-sheet > .rc-section:first-child {
+  align-self: flex-start;
+  max-width: calc(100% - 8rem);
+}
+
+/* Each key's size is the page's share, so its words follow its height as well as its
+   width: two lines of label and the value always fit inside. */
+.rc-settings-sheet[data-fill] .rc-key {
+  --rc-key-icon: clamp(2.4rem, min(34cqi, 28cqh), 4.5rem);
+  --rc-key-tall: calc(100cqh - var(--rc-key-icon) - 0.5rem);
+  min-height: 0;
+  container: rc-key / size;
+}
+
+.rc-settings-sheet[data-fill] .rc-key-text b {
+  font-size: clamp(16px, min(var(--rc-key-room) / 4.6, var(--rc-key-tall) / 3.35), 34px);
+}
+
+.rc-settings-sheet[data-fill] .rc-key-state {
+  font-size: clamp(14px, min(var(--rc-key-room) / 5.6, var(--rc-key-tall) / 5), 26px);
+}
+
+@media (orientation: landscape) {
+  .rc-settings-sheet[data-fill] .rc-key {
+    --rc-key-icon: clamp(2.25rem, min(19cqi, 60cqh), 3.75rem);
+    --rc-key-tall: 100cqh;
+  }
+}
+
+/* A key too short for its icon above its words (a small phone, upright) gives the
+   icon's room to the words: they say what it is. */
+@container rc-key (max-height: 8rem) and (max-aspect-ratio: 2 / 1) {
+  .rc-settings-sheet[data-fill] .rc-key-icon {
+    display: none;
+  }
+
+  .rc-settings-sheet[data-fill] .rc-key-text {
+    --rc-key-tall: calc(100cqh - 0.25rem);
+  }
+}
+
+/* Settings: each page names itself, so the page's own name goes, and the keys get its
+   room. */
+.rc-page:has(.rc-settings-sheet) .rc-page-head {
+  display: none;
+}
+
+.rc-page:has(.rc-settings-sheet) .rc-handle {
+  min-height: 3.25rem;
+}
+
+@media (orientation: landscape) {
+  .rc-settings-sheet[data-fill] > .rc-keys {
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .rc-settings-sheet[data-scroll] {
@@ -4021,4 +4040,229 @@ button.rc-banner {
   user-select: text;
   -webkit-user-select: text;
   overscroll-behavior: contain;
+}
+
+/* ── Fit to the screen ───────────────────────────────────── *
+   Phones on bars run from 360 × 740 up. Every screen is laid out to fit the one it's
+   on, as big as it allows, rather than at fixed sizes that spill on a small phone or
+   leave room unused on a big one. Last in the file, so these win. */
+
+/* The music keys share the player's width: as big as fits, never past its edge. */
+.rc-player {
+  container-type: inline-size;
+}
+
+.rc-transport {
+  justify-content: space-between;
+  gap: 0;
+}
+
+.rc-transport button {
+  width: min(8rem, 29cqi);
+  height: min(8rem, 29cqi);
+}
+
+.rc-transport .rc-transport-play {
+  width: min(10rem, 35cqi);
+  height: min(10rem, 35cqi);
+}
+
+.rc-transport button svg {
+  width: 40%;
+  height: 40%;
+}
+
+/* Riding, the recorder and the player alone: as big as the screen allows. */
+.rc-rides:not(:has(.rc-rides-past)) .rc-rec-face {
+  width: min(86vw, calc(100dvh - 15rem - var(--rc-top) - var(--rc-bottom)));
+}
+
+.rc-music:not(:has(.rc-music-radio)) {
+  align-content: center;
+  min-height: 100%;
+}
+
+/* Upright and riding: the player fills the screen, its cover big over the words. */
+@media (orientation: portrait) {
+  .rc-music:not(:has(.rc-music-radio)) .rc-player {
+    gap: 2rem;
+    padding: 1.5rem 1.25rem;
+  }
+
+  .rc-music:not(:has(.rc-music-radio)) .rc-player-now {
+    flex-direction: column;
+    text-align: center;
+    gap: 1.25rem;
+  }
+
+  .rc-music:not(:has(.rc-music-radio)) .rc-player-art {
+    width: min(70cqi, 32dvh);
+    height: min(70cqi, 32dvh);
+    border-radius: 28px;
+  }
+
+  .rc-music:not(:has(.rc-music-radio)) .rc-player-art svg {
+    width: 36%;
+    height: 36%;
+  }
+
+  .rc-music:not(:has(.rc-music-radio)) .rc-player-text {
+    align-items: center;
+    width: 100%;
+  }
+
+  .rc-music:not(:has(.rc-music-radio)) .rc-player-text b {
+    font-size: clamp(30px, 9cqi, 44px);
+  }
+
+  /* What's left under a lock is the screen's: its keys as tall as fits. */
+  .rc-locked-keys .rc-key {
+    min-height: min(13rem, 24dvh);
+  }
+}
+
+/* Stopped, the player has the wider share beside the radio list. */
+@media (orientation: landscape) {
+  .rc-music:has(.rc-music-radio) {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  }
+
+  .rc-locked-keys .rc-key {
+    min-height: min(9rem, calc(100dvh - 15rem - var(--rc-top) - var(--rc-bottom)));
+  }
+}
+
+@media (orientation: landscape) {
+  /* Landscape is short: a page's name smaller and tighter, the Dash handle slimmer. */
+  .rc-page {
+    padding-top: 0.25rem;
+    padding-bottom: calc(0.75rem + var(--rc-bottom));
+  }
+
+  .rc-page-head {
+    margin-bottom: 0.5rem;
+  }
+
+  .rc-page-head h2 {
+    font-size: 22px;
+  }
+
+  .rc-page-head p {
+    margin-top: 0.1rem;
+    font-size: 22px;
+  }
+
+  .rc-handle {
+    min-height: 2.75rem;
+    font-size: 18px;
+  }
+
+  .rc-section {
+    margin: 1rem 0.3rem 0.5rem;
+    font-size: 20px;
+  }
+
+  .rc-settings-sheet {
+    padding-bottom: 0.4rem;
+  }
+
+  .rc-settings-sheet > .rc-section:first-child {
+    margin: 0 0.3rem 0.5rem;
+  }
+
+  .rc-page-body > .rc-pager[data-axis='x'] > .rc-pager-dots {
+    top: 0.55rem;
+  }
+
+  /* Where to: the search field slimmer, so the places fit under it. */
+  .rc-search {
+    min-height: 0;
+  }
+
+  .rc-search input {
+    height: 4.25rem;
+    font-size: 26px;
+  }
+
+  /* Music: the player as tall as the page, its keys sized to the room left. */
+  .rc-player-art {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+
+  .rc-transport button {
+    width: min(7.5rem, 27cqi, calc(100dvh - 18rem - var(--rc-top) - var(--rc-bottom)));
+    height: min(7.5rem, 27cqi, calc(100dvh - 18rem - var(--rc-top) - var(--rc-bottom)));
+  }
+
+  .rc-transport .rc-transport-play {
+    width: min(9.5rem, 33cqi, calc(100dvh - 16rem - var(--rc-top) - var(--rc-bottom)));
+    height: min(9.5rem, 33cqi, calc(100dvh - 16rem - var(--rc-top) - var(--rc-bottom)));
+  }
+
+  .rc-music:not(:has(.rc-music-radio)) {
+    grid-template-columns: minmax(0, 40rem);
+    justify-content: center;
+  }
+
+  /* Rides: the face as tall as the page allows, alone or beside the rides. */
+  .rc-rides .rc-rec-face,
+  .rc-rides:not(:has(.rc-rides-past)) .rc-rec-face {
+    width: min(44vw, calc(100dvh - 9.25rem - var(--rc-top) - var(--rc-bottom)));
+    max-width: 100%;
+  }
+
+  .rc-rides .rc-rec {
+    padding-block: 8px;
+  }
+
+  /* A screen kept for a stop: its words smaller, so its keys fit under them. */
+  .rc-locked {
+    margin-top: 0.25rem;
+    gap: 0.25rem;
+  }
+
+  .rc-locked-title {
+    font-size: 28px;
+  }
+
+  .rc-locked-title svg {
+    width: 2.1rem;
+    height: 2.1rem;
+  }
+
+  .rc-locked-keys {
+    margin-top: 0.75rem;
+  }
+
+  /* Riding on Where to: the last four places in one row, the lock under them. */
+  .rc-keys:has(+ .rc-locked) {
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  }
+
+  .rc-keys + .rc-locked {
+    margin-top: 1rem;
+  }
+
+  .rc-keys + .rc-locked .rc-locked-title {
+    font-size: 24px;
+  }
+
+  .rc-settings-sheet[data-fill][data-scroll] > .rc-keys {
+    min-height: 10rem;
+  }
+
+  .rc-empty {
+    margin-top: 0.25rem;
+  }
+
+  .rc-empty-icon {
+    width: 4rem;
+    height: 4rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .rc-empty-title {
+    font-size: 26px;
+  }
 }

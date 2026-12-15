@@ -177,6 +177,13 @@ reasoning beside them.
 - Touch targets at least 126 px (20 mm), never under 110 px, 32 px apart; four at most on
   a screen used riding, six on one used stopped.
 - Five things at most on the dash. No hidden press-and-holds, no scrolling text.
+- **Fit to the screen.** Phones on bars run from 360 × 740 up, so nothing is a fixed
+  size that spills on a small one or leaves room unused on a big one. Settings' keys share
+  their page's height; every key sizes its words from its own width (container units), so
+  a word never breaks or spills; the music keys share the player's width; the recorder's
+  face, the riding player and the keys left under a lock take the room there is. Checked
+  at 360 × 740, 360 × 800, 412 × 915 and their landscape sizes for anything overlapping,
+  cut off or spilling.
 - **Riding or stopped** (`src/ridecore/riding.ts`): riding from 8 km/h, stopped again at
   5 km/h, so a walking pace never flickers; with no speed for 30 s, stopped. The device
   carries `data-riding` while moving, and screens read it (`useIsRiding()`) to keep to a

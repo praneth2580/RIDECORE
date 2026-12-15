@@ -200,7 +200,7 @@ export function SettingsPage({
         </PhoneKeys>
       </SettingsSheet>
 
-      <SettingsSheet title="Handlebar module" scroll>
+      <SettingsSheet title="Handlebar module" scroll fill={false}>
         <ModuleSettings />
       </SettingsSheet>
     </Pager>
@@ -210,10 +210,19 @@ export function SettingsPage({
 /** Left on a settings page this long, Settings opens on its first page next time. */
 const SETTINGS_RETURN_MS = 60_000;
 
-/** One page of Settings: its name and up to six keys. The module's guide scrolls. */
-function SettingsSheet({ title, scroll, children }: { title: string; scroll?: boolean; children: ReactNode }) {
+/**
+ * One page of Settings: its name and up to six keys, which share the page's height (so
+ * they're as big as the screen allows, and never cut off). Phone's offline maps list and
+ * the module's guide scroll under their keys.
+ */
+function SettingsSheet({ title, scroll, fill = true, children }: { title: string; scroll?: boolean; fill?: boolean; children: ReactNode }) {
   return (
-    <section className="rc-settings-sheet" data-scroll={scroll ? 'true' : undefined} aria-label={title}>
+    <section
+      className="rc-settings-sheet"
+      data-scroll={scroll ? 'true' : undefined}
+      data-fill={fill ? 'true' : undefined}
+      aria-label={title}
+    >
       <h3 className="rc-section">{title}</h3>
       {scroll ? children : <div className="rc-keys">{children}</div>}
     </section>

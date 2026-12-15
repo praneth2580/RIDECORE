@@ -30,15 +30,20 @@ export function Key({ icon, label, state, on, steps, onClick }: KeyProps) {
       <span className="rc-key-icon">{icon}</span>
       <span className="rc-key-text">
         <b>{label}</b>
-        {state ? <small>{state}</small> : null}
+        {state || steps ? (
+          // The value, and for a key of a few values its rising bars beside it.
+          <span className="rc-key-state">
+            {state ? <small>{state}</small> : null}
+            {steps ? (
+              <span className="rc-key-steps" aria-hidden>
+                {Array.from({ length: steps.count }, (_, index) => (
+                  <i key={index} data-on={index <= steps.at ? 'true' : undefined} />
+                ))}
+              </span>
+            ) : null}
+          </span>
+        ) : null}
       </span>
-      {steps ? (
-        <span className="rc-key-steps" aria-hidden>
-          {Array.from({ length: steps.count }, (_, index) => (
-            <i key={index} data-on={index <= steps.at ? 'true' : undefined} />
-          ))}
-        </span>
-      ) : null}
     </button>
   );
 }
