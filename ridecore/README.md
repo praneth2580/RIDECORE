@@ -45,7 +45,8 @@ over all of them.
 The screens are a device's, not a phone app's: each one's name small and centred at the
 top (`components/Page.tsx`), big glove-sized targets, few words. Settings are keys
 (`components/Key.tsx`: an icon, a word and its state, lit lime when on) instead of rows
-of switches with explanations; actions are round keys with a word under them; trips and
+of switches with explanations, six to a page, the pages swiped sideways; actions are
+wide keys with the word beside the icon; trips and
 rides are cards showing their shape. Grids fill the screen either way up: two keys across
 in portrait, four or more in landscape, where keys put the icon beside the word.
 
@@ -56,8 +57,8 @@ as on Android. Left and right, from the dash:
 
 0. Music, left of the dash, a swipe right away (`screens/MusicPage.tsx`): what plays, from any of
    the phone's music apps or RIDECORE's own radio, with big keys to play, pause, go back
-   and skip. Then radio: favourite stations as keys (star a station; hold its key to
-   unstar it), then the country's most played stations. One plays at a time: starting the
+   and skip. Then radio: favourite stations as keys (star a station; Edit, then a tap,
+   unstars it), then the country's most played stations. One plays at a time: starting the
    radio pauses the phone's music and the other way round (`src/ridecore/media.ts`).
 1. The dash, read in a glance (sizes from driver-distraction and legibility research;
    the rules are in "Riding dashboard rules" below): the speed in a thick ring, the
@@ -92,16 +93,17 @@ as on Android. Left and right, from the dash:
    pause; skipping is the Music screen's and the handlebar's.
 2. Where to (`screens/GoPage.tsx`): typing on a mounted phone is slow, so places picked
    before (from search or these keys) come first, one tap to go again (`src/ridecore/recent.ts`, the last
-   6; hold one to forget it), then saved trips as cards, then search (the keyboard's
+   6; Edit, then a tap, forgets one), then saved trips as cards, then search (the keyboard's
    search key). A tap in the search field holds this screen until the search is closed
    (×, Back, picking a place, or 30 s alone): the field stays put and the results scroll
    inside. While a trip is under way this is the trip instead (`screens/TripPage.tsx`):
-   time to go, distance left and arrival as big as the dash's numbers, two round keys
-   (voice; End, two taps, no dialog) and the next 8 turns, beside them in landscape.
+   time to go, distance left and arrival as big as the dash's numbers, two wide keys
+   (voice; End, held for a second, no dialog) and the next 8 turns (3 while riding),
+   beside them in landscape.
 3. Rides (`screens/RidesPage.tsx`), beyond Where to: the recorder's big face
    (`components/Recorder.tsx`) with the distance, time and average speed; tap to record,
-   pause and carry on. Only once paused do Save and Discard (two taps) appear, so a
-   gloved tap can't end a ride. Under it, every ride recorded, as cards with its shape
+   pause and carry on. Only once paused do Save and Discard appear, each held for
+   a second, so a gloved tap or a bump can't end a ride. Under it, every ride recorded, as cards with its shape
    and name, the total in the heading; tap one to see it on the map.
 
 Up and down, on the dash only, as on a phone's home screen: swipe down for settings,
@@ -110,7 +112,8 @@ swipe up for the apps the rider picked, and up again for all the phone's apps. A
 across in portrait and four in landscape, so a key never moves as others come and go;
 an "All apps" key fills the next slot while there's room. All apps
 (`screens/AllAppsPage.tsx`) is the drawer, A to Z, with the picked ones marked lime. Tap
-an app to open it; hold one, in either screen, to put it on Apps or take it off. The
+an app to open it; Edit on Apps, or Pick for Apps on All apps, then a tap, puts one on
+Apps or takes it off (holding one still does). The
 picks are kept in picked order (`apps.ts`, under the old pinned-apps key, so earlier pins
 became the first picks). The way back is the way in: each has a handle on its edge toward
 the dash (`Page`'s `handle`: Dash, or Apps from All apps), outside its list, to swipe or
@@ -119,8 +122,8 @@ held on the dash).
 
 As a launcher: Home always brings the dash back (a route being chosen stays chosen),
 Back closes what's open and then goes back to the dash, and nothing is behind it. Left
-on another screen for 30 s, or with a turn coming up or arriving, the dash comes back
-on its own.
+on another screen for 30 s (10 s while riding), or with a turn coming up or arriving,
+the dash comes back on its own.
 
 Choosing a route is done stopped, so from planning until Start the map takes the whole
 screen with the route panel over it (`components/RoutePanel.tsx`): the routes on offer
@@ -176,7 +179,18 @@ reasoning beside them.
 - Five things at most on the dash. No hidden press-and-holds, no scrolling text.
 - **Riding or stopped** (`src/ridecore/riding.ts`): riding from 8 km/h, stopped again at
   5 km/h, so a walking pace never flickers; with no speed for 30 s, stopped. The device
-  carries `data-riding` while moving, for screens to keep to a glance.
+  carries `data-riding` while moving, and screens read it (`useIsRiding()`) to keep to a
+  glance: Settings keeps only Voice and Day & night ("Stop to change settings"), Where to
+  the last four places (no search, no trips), Music the player, Rides the recorder, Trip
+  the next three turns, and the apps wait for a stop (`components/Locked.tsx`).
+- **Nothing undone by one tap.** End trip, Save ride and Discard are held for a second,
+  a bar filling as it's held (`components/HoldButton.tsx`); from the handlebar, OK twice.
+- **Nothing hidden.** Forgetting a place, unstarring a station, picking an app: an Edit
+  key shows the way (a long press still works for those who know it).
+- **The handlebar works every screen** (`src/ridecore/focus.ts`). On the dash its buttons
+  do what the rider set them to. Anywhere else, up and down move a lime ring from key to
+  key, OK presses the ringed one, and left and right turn screens (or Settings' pages);
+  a touch on the screen clears the ring.
 - **Day and night** (`src/ridecore/daylight.ts`): dark on light by day, which reads best in
   sunlight, dark by night so the screen doesn't glare. Auto follows the sun at the
   rider's position, worked out on the phone (the place kept to about 10 km, for a start
@@ -196,8 +210,8 @@ RIDECORE is made for a phone kept for it alone, as that phone's home screen.
   then pick RIDECORE. Home and switching the phone on then open it, Home pressed in
   RIDECORE goes back to the dash, and Back stops at the dashboard.
 - **The phone's apps.** Swiping up from the dash shows the ones picked for riding, and
-  again the app drawer with them all; tap one to open it, hold one to pick it or drop it
-  (up to 8). `RideCoreDevicePlugin` lists
+  again the app drawer with them all; tap one to open it, Edit (or hold one) to pick it or
+  drop it (up to 8). `RideCoreDevicePlugin` lists
   them (`listApps`, icons as PNG data URLs), opens them (`openApp`), and tells the web
   side when Home is pressed (the `home` event). In a browser there are none to list.
 - **Signal and headset.** `RideCoreDevicePlugin` reports the SIM, its signal bars, Wi-Fi

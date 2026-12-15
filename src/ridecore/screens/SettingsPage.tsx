@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode, type Ref } from 'react';
 import { App as CapacitorApp } from '@capacitor/app';
 import {
   getSpeedZoom,
@@ -25,6 +25,7 @@ import {
   HeadsetIcon,
   HomeIcon,
   MapIcon,
+  MountIcon,
   MusicIcon,
   OfflineIcon,
   RecordIcon,
@@ -38,8 +39,10 @@ import {
 import { usePhoneMedia } from '../media';
 import { ModuleSettings } from '../components/ModuleSettings';
 import { Key } from '../components/Key';
+import { Locked } from '../components/Locked';
+import { Pager, type PagerHandle } from '../components/Pager';
+import { useIsRiding } from '../riding';
 import { bytes } from '../format';
-import { LayoutPicture } from './ChooseLayout';
 
 interface SettingsPageProps {
   layout: Layout;
@@ -55,6 +58,8 @@ interface SettingsPageProps {
   /** Day or night screen: the sun's (auto), or pinned. */
   screenMode: ScreenMode;
   onScreenMode: (mode: ScreenMode) => void;
+  /** Settings' own pages, for the handlebar's left and right. */
+  pagerRef?: Ref<PagerHandle>;
 }
 
 const SCREEN_MODES: ScreenMode[] = ['auto', 'day', 'night'];
@@ -63,13 +68,27 @@ const SCREEN_MODE_WORDS: Record<ScreenMode, string> = { auto: 'Auto, by the sun'
 const onOff = (on: boolean) => (on ? 'On' : 'Off');
 
 /**
- * Settings as a device has them: keys to tap, lit when on, in a grid that fills the
- * screen either way up. What the dash shows first, as this sits right above it.
+ * Settings as a device has them: keys to tap, lit when on, six to a page, the pages
+ * swiped sideways (never a list to scroll in gloves). What the dash shows first, as this
+ * sits right above it. Riding, only voice and day & night: the rest waits for a stop.
  */
-export function SettingsPage({ layout, onLayout, keepOn, onKeepOn, voiceOn, onVoice, dash, onDash, screenMode, onScreenMode }: SettingsPageProps) {
+export function SettingsPage({
+  layout,
+  onLayout,
+  keepOn,
+  onKeepOn,
+  voiceOn,
+  onVoice,
+  dash,
+  onDash,
+  screenMode,
+  onScreenMode,
+  pagerRef,
+}: SettingsPageProps) {
   const [autoRecord, setAutoRecord] = useState(() => rideLogService.getAutoRecord());
   const [pins, setPins] = useState(() => mapService.overlaysOnMap());
   const [speedZoom, setSpeedZoomState] = useState(getSpeedZoom);
+  const riding = useIsRiding();
 
   /** A key for one part of the dash. */
   const part = (key: keyof DashShows, label: string, icon: ReactNode) => (
@@ -84,16 +103,60 @@ export function SettingsPage({ layout, onLayout, keepOn, onKeepOn, voiceOn, onVo
     setSpeedZoomState(next);
   };
 
+  // The weather in both its places, the dash's face and the top line, on one key.
+  const weatherOn = dash.weather || dash.topWeather;
+  const weather = (
+    <Key
+      icon={<SunIcon />}
+      label="Weather"
+      state={onOff(weatherOn)}
+      on={weatherOn}
+      onClick={() => onDash({ ...dash, weather: !weatherOn, topWeather: !weatherOn })}
+    />
+  );
+  const voice = <Key icon={<VoiceIcon />} label="Voice" state={onOff(voiceOn)} on={voiceOn} onClick={() => onVoice(!voiceOn)} />;
+  const dayNight = (
+    <Key
+      icon={<SunIcon />}
+      label="Day & night"
+      state={SCREEN_MODE_WORDS[screenMode]}
+      steps={{ count: SCREEN_MODES.length, at: SCREEN_MODES.indexOf(screenMode) }}
+      onClick={() => onScreenMode(SCREEN_MODES[(SCREEN_MODES.indexOf(screenMode) + 1) % SCREEN_MODES.length]!)}
+    />
+  );
+
+  if (riding) {
+    return (
+      <Locked title="Stop to change settings" text="Voice and the screen stay here while you ride.">
+        {voice}
+        {dayNight}
+      </Locked>
+    );
+  }
+
   return (
-    <>
-      <h3 className="rc-section">On the dash</h3>
-      <div className="rc-keys">
+    <Pager ref={pagerRef} axis="x" hold={null} onPage={() => undefined} returnAfterMs={SETTINGS_RETURN_MS}>
+      <SettingsSheet title="On the dash">
         {part('speed', 'Speed', <GaugeIcon />)}
         {part('map', 'Map', <MapIcon />)}
         {part('trip', 'Trip', <FlagIcon />)}
         {part('whereTo', 'Where to', <SearchIcon />)}
         {part('music', 'Music', <MusicIcon />)}
-        {part('weather', 'Weather', <SunIcon />)}
+        {weather}
+      </SettingsSheet>
+
+      <SettingsSheet title="Top line">
+        {part('clock', 'Clock', <ClockIcon />)}
+        {part('heading', 'Heading', <CompassIcon />)}
+        {part('network', 'Network', <SignalIcon level={3} />)}
+        {part('gps', 'GPS', <GpsIcon />)}
+        {part('headset', 'Headset', <HeadsetIcon />)}
+        {part('battery', 'Battery', <BatteryIcon />)}
+      </SettingsSheet>
+
+      <SettingsSheet title="Riding">
+        {voice}
+        {part('turnGlow', 'Turn glow', <GlowIcon />)}
         <Key
           icon={<ZoomIcon />}
           label="Speed zoom"
@@ -101,24 +164,6 @@ export function SettingsPage({ layout, onLayout, keepOn, onKeepOn, voiceOn, onVo
           steps={{ count: SPEED_ZOOM_MULTIPLIERS.length, at: zoomAt }}
           onClick={nextZoom}
         />
-      </div>
-
-      {/* The top line: the time, heading and weather, then the phone's state. */}
-      <h3 className="rc-section">Status</h3>
-      <div className="rc-keys">
-        {part('clock', 'Clock', <ClockIcon />)}
-        {part('heading', 'Heading', <CompassIcon />)}
-        {part('topWeather', 'Weather', <SunIcon />)}
-        {part('network', 'Network', <SignalIcon level={3} />)}
-        {part('gps', 'GPS', <GpsIcon />)}
-        {part('headset', 'Headset', <HeadsetIcon />)}
-        {part('battery', 'Battery', <BatteryIcon />)}
-      </div>
-
-      <h3 className="rc-section">Riding</h3>
-      <div className="rc-keys">
-        <Key icon={<VoiceIcon />} label="Voice" state={onOff(voiceOn)} on={voiceOn} onClick={() => onVoice(!voiceOn)} />
-        {part('turnGlow', 'Turn glow', <GlowIcon />)}
         <Key
           icon={<FuelIcon />}
           label="Fuel & food"
@@ -139,40 +184,48 @@ export function SettingsPage({ layout, onLayout, keepOn, onKeepOn, voiceOn, onVo
             setAutoRecord(!autoRecord);
           }}
         />
-        <Key
-          icon={<SunIcon />}
-          label="Day & night"
-          state={SCREEN_MODE_WORDS[screenMode]}
-          steps={{ count: SCREEN_MODES.length, at: SCREEN_MODES.indexOf(screenMode) }}
-          onClick={() => onScreenMode(SCREEN_MODES[(SCREEN_MODES.indexOf(screenMode) + 1) % SCREEN_MODES.length]!)}
-        />
-        <Key icon={<ScreenOnIcon />} label="Screen on" state={keepOn ? 'Always' : 'Navigating'} on={keepOn} onClick={() => onKeepOn(!keepOn)} />
-      </div>
+        {dayNight}
+      </SettingsSheet>
 
-      <h3 className="rc-section">Mounted</h3>
-      <div className="rc-layout-choice" role="radiogroup" aria-label="Screen layout">
-        {(['landscape', 'portrait'] as const).map((option) => (
-          <button key={option} type="button" role="radio" aria-checked={layout === option} onClick={() => onLayout(option)}>
-            <LayoutPicture layout={option} />
-            <b>{option === 'landscape' ? 'Landscape' : 'Portrait'}</b>
-          </button>
-        ))}
-      </div>
+      <SettingsSheet title="Phone" scroll>
+        <PhoneKeys>
+          <Key icon={<ScreenOnIcon />} label="Screen on" state={keepOn ? 'Always' : 'Navigating'} on={keepOn} onClick={() => onKeepOn(!keepOn)} />
+          <Key
+            icon={<MountIcon />}
+            label="Mounted"
+            state={layout === 'landscape' ? 'Landscape' : 'Portrait'}
+            steps={{ count: 2, at: layout === 'landscape' ? 0 : 1 }}
+            onClick={() => onLayout(layout === 'landscape' ? 'portrait' : 'landscape')}
+          />
+        </PhoneKeys>
+      </SettingsSheet>
 
-      <h3 className="rc-section">Handlebar module</h3>
-      <ModuleSettings />
+      <SettingsSheet title="Handlebar module" scroll>
+        <ModuleSettings />
+      </SettingsSheet>
+    </Pager>
+  );
+}
 
-      <h3 className="rc-section">Phone</h3>
-      <PhoneKeys />
-    </>
+/** Left on a settings page this long, Settings opens on its first page next time. */
+const SETTINGS_RETURN_MS = 60_000;
+
+/** One page of Settings: its name and up to six keys. The module's guide scrolls. */
+function SettingsSheet({ title, scroll, children }: { title: string; scroll?: boolean; children: ReactNode }) {
+  return (
+    <section className="rc-settings-sheet" data-scroll={scroll ? 'true' : undefined} aria-label={title}>
+      <h3 className="rc-section">{title}</h3>
+      {scroll ? children : <div className="rc-keys">{children}</div>}
+    </section>
   );
 }
 
 /**
- * The phone around RIDECORE: whether it's the home screen, the maps kept for riding
- * without signal, and the way out to Android's own settings.
+ * The phone around RIDECORE, after the keys given (screen on, how it's mounted): whether
+ * it's the home screen, what plays, the maps kept for riding without signal, and the way
+ * out to Android's own settings.
  */
-function PhoneKeys() {
+function PhoneKeys({ children }: { children: ReactNode }) {
   const [home, setHome] = useState<HomeStatus | null>(null);
   const [packs, setPacks] = useState<MapPackMeta[] | null>(null);
   const [showPacks, setShowPacks] = useState(false);
@@ -211,6 +264,7 @@ function PhoneKeys() {
   return (
     <>
       <div className="rc-keys">
+        {children}
         <Key
           icon={<HomeIcon />}
           label="Home app"

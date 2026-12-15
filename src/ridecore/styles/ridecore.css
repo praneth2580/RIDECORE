@@ -235,14 +235,14 @@
   justify-content: center;
   gap: 0.35rem;
   width: 100%;
-  min-height: 3.2rem;
+  min-height: 4.5rem;
   padding: 0;
   border: none;
   background: none;
   color: var(--rc-muted);
   font: inherit;
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
+  font-size: 22px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
 }
@@ -253,8 +253,8 @@
 }
 
 .rc-handle i {
-  width: 3rem;
-  height: 5px;
+  width: 4rem;
+  height: 6px;
   border-radius: 999px;
   background: var(--rc-raised);
 }
@@ -275,7 +275,7 @@
   z-index: 3;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -296,8 +296,8 @@
 }
 
 .rc-pager-dots li {
-  width: 5px;
-  height: 5px;
+  width: 8px;
+  height: 8px;
   border-radius: 999px;
   background: var(--rc-dot);
   transition: width 200ms ease, height 200ms ease, background 200ms ease;
@@ -308,11 +308,11 @@
 }
 
 .rc-pager[data-axis='x'] > .rc-pager-dots li[data-on] {
-  width: 16px;
+  width: 24px;
 }
 
 .rc-pager[data-axis='y'] > .rc-pager-dots li[data-on] {
-  height: 16px;
+  height: 24px;
 }
 
 /* A screen's name: small and centred at the top, as on a watch or a car's screen, so
@@ -325,7 +325,7 @@
 }
 
 .rc-page-head {
-  margin-bottom: 1.1rem;
+  margin-bottom: 1.25rem;
   text-align: center;
 }
 
@@ -333,11 +333,11 @@
   margin: 0;
   overflow: hidden;
   color: var(--rc-muted);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: 0;
   text-overflow: ellipsis;
-  text-transform: uppercase;
+  text-transform: none;
   white-space: nowrap;
 }
 
@@ -345,7 +345,7 @@
   margin: 0.3rem 0 0;
   overflow: hidden;
   color: var(--rc-text);
-  font-size: 1.15rem;
+  font-size: 30px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1768,16 +1768,16 @@ button.rc-banner {
 /* Search: one field; the keyboard's search key searches, the × closes the search. */
 .rc-search-form {
   display: flex;
-  gap: 0.6rem;
-  margin-top: 0.9rem;
+  gap: 1rem;
+  margin-top: 1rem;
 }
 
 .rc-search-close {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 58px;
-  height: 58px;
+  width: var(--rc-target-min);
+  height: var(--rc-target-min);
   border: none;
   border-radius: 50%;
   background: var(--rc-raised);
@@ -1790,9 +1790,9 @@ button.rc-banner {
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 0.7rem;
-  min-height: 58px;
-  padding: 0 1.2rem;
+  gap: 1rem;
+  min-height: var(--rc-target-min);
+  padding: 0 1.75rem;
   border: 2px solid transparent;
   border-radius: 999px;
   background: var(--rc-tile);
@@ -1807,13 +1807,13 @@ button.rc-banner {
 .rc-search input {
   flex: 1;
   min-width: 0;
-  height: 54px;
+  height: 100px;
   padding: 0;
   border: none;
   background: none;
   color: var(--rc-text);
   font: inherit;
-  font-size: 1.05rem;
+  font-size: 30px;
   outline: none;
   user-select: text;
 }
@@ -1825,12 +1825,13 @@ button.rc-banner {
 .rc-note {
   margin: 0.9rem 0.3rem 0;
   color: var(--rc-copy);
+  font-size: var(--rc-type-label);
 }
 
 .rc-note[data-center] {
   margin-top: 1.4rem;
   color: var(--rc-muted);
-  font-size: 0.85rem;
+  font-size: var(--rc-type-label);
   text-align: center;
 }
 
@@ -1839,12 +1840,12 @@ button.rc-banner {
 }
 
 .rc-section {
-  margin: 1.5rem 0.3rem 0.6rem;
+  margin: 1.75rem 0.3rem 0.9rem;
   color: var(--rc-muted);
-  font-size: 0.75rem;
+  font-size: var(--rc-type-label);
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .rc-section:first-child {
@@ -1856,7 +1857,7 @@ button.rc-banner {
   display: grid;
   /* minmax(0, …): a long name ends in "…" instead of widening the page. */
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.5rem;
+  gap: 1rem;
   margin: 0.8rem 0 0;
   padding: 0;
   list-style: none;
@@ -1869,12 +1870,12 @@ button.rc-banner {
 .rc-row {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
+  gap: 1.25rem;
   width: 100%;
-  min-height: 72px;
-  padding: 0.8rem 1.1rem;
+  min-height: var(--rc-target-min);
+  padding: 1rem 1.5rem;
   border: none;
-  border-radius: 22px;
+  border-radius: 28px;
   background: var(--rc-tile);
   color: var(--rc-text);
   font: inherit;
@@ -1891,7 +1892,7 @@ button.rc-banner {
 
 .rc-row-text b {
   overflow: hidden;
-  font-size: 1.05rem;
+  font-size: 28px;
   font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1900,7 +1901,7 @@ button.rc-banner {
 .rc-row-text small {
   overflow: hidden;
   color: var(--rc-muted);
-  font-size: 0.85rem;
+  font-size: var(--rc-type-label);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1908,7 +1909,7 @@ button.rc-banner {
 .rc-row em {
   flex-shrink: 0;
   color: var(--rc-muted);
-  font-size: 0.9rem;
+  font-size: var(--rc-type-label);
   font-style: normal;
 }
 
@@ -1955,8 +1956,8 @@ button.rc-banner {
 /* As many across as fit: two in portrait, four or five in landscape. */
 .rc-keys {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(8.5rem, 100%), 1fr));
-  gap: 0.6rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 1.25rem;
 }
 
 .rc-key-wrap {
@@ -1969,12 +1970,12 @@ button.rc-banner {
   flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 0.85rem;
+  gap: 0.6rem;
   width: 100%;
-  min-height: 6.6rem;
-  padding: 0.9rem 1rem 0.85rem;
+  min-height: 9.5rem;
+  padding: 1.1rem 1.2rem;
   border: none;
-  border-radius: 24px;
+  border-radius: 30px;
   background: var(--rc-tile);
   color: var(--rc-text);
   font: inherit;
@@ -1992,8 +1993,8 @@ button.rc-banner {
 .rc-key-icon {
   display: grid;
   place-items: center;
-  width: 2.7rem;
-  height: 2.7rem;
+  width: 3.1rem;
+  height: 3.1rem;
   border-radius: 50%;
   background: var(--rc-raised);
   color: var(--rc-copy);
@@ -2001,8 +2002,8 @@ button.rc-banner {
 }
 
 .rc-key-icon svg {
-  width: 22px;
-  height: 22px;
+  width: 30px;
+  height: 30px;
 }
 
 .rc-key[data-on] .rc-key-icon {
@@ -2027,9 +2028,9 @@ button.rc-banner {
 .rc-key-text b {
   display: -webkit-box;
   overflow: hidden;
-  font-size: 1.02rem;
-  font-weight: 500;
-  line-height: 1.25;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.1;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -2041,7 +2042,7 @@ button.rc-banner {
 
 .rc-key-text small {
   color: var(--rc-muted);
-  font-size: 0.82rem;
+  font-size: var(--rc-type-label);
 }
 
 .rc-key[data-on] .rc-key-text small {
@@ -2051,30 +2052,30 @@ button.rc-banner {
 /* A key with a few values: rising bars, lit up to the one set. */
 .rc-key-steps {
   position: absolute;
-  top: 1.05rem;
-  right: 1rem;
+  top: 1.4rem;
+  right: 1.4rem;
   display: flex;
   align-items: flex-end;
-  gap: 4px;
-  height: 20px;
+  gap: 5px;
+  height: 28px;
 }
 
 .rc-key-steps i {
-  width: 6px;
+  width: 8px;
   border-radius: 3px;
   background: var(--rc-raised);
 }
 
 .rc-key-steps i:nth-child(1) {
-  height: 9px;
+  height: 12px;
 }
 
 .rc-key-steps i:nth-child(2) {
-  height: 14px;
+  height: 20px;
 }
 
 .rc-key-steps i:nth-child(3) {
-  height: 20px;
+  height: 28px;
 }
 
 .rc-key-steps i[data-on] {
@@ -2084,16 +2085,16 @@ button.rc-banner {
 /* Landscape is short: the icon beside its word, so more keys fit on a screen. */
 @media (orientation: landscape) {
   .rc-keys {
-    grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .rc-key {
     flex-direction: row;
     align-items: center;
     justify-content: flex-start;
-    gap: 0.8rem;
-    min-height: 4.75rem;
-    padding: 0.7rem 0.9rem;
+    gap: 1rem;
+    min-height: var(--rc-target-min);
+    padding: 0.9rem 1.25rem;
   }
 
   .rc-key-icon {
@@ -2102,12 +2103,12 @@ button.rc-banner {
 
   .rc-key-steps {
     top: 50%;
-    right: 0.9rem;
+    right: 1.25rem;
     transform: translateY(-50%);
   }
 
   .rc-key:has(.rc-key-steps) {
-    padding-right: 2.8rem;
+    padding-right: 3.5rem;
   }
 }
 
@@ -2126,9 +2127,10 @@ button.rc-banner {
   align-items: baseline;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.85rem 1.1rem;
+  padding: 1rem 1.4rem;
   border-radius: 18px;
   background: var(--rc-surface);
+  font-size: var(--rc-type-label);
 }
 
 .rc-packs b {
@@ -2141,15 +2143,15 @@ button.rc-banner {
 .rc-packs small {
   flex-shrink: 0;
   color: var(--rc-muted);
-  font-size: 0.82rem;
+  font-size: 20px;
 }
 
 /* ── Cards: trips and rides, by their shape ───────────────── */
 
 .rc-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(8.8rem, 100%), 1fr));
-  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
+  gap: 1.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -2160,9 +2162,9 @@ button.rc-banner {
   flex-direction: column;
   width: 100%;
   min-width: 0;
-  padding: 0.6rem 0.6rem 0.85rem;
+  padding: 0.75rem 0.75rem 1.1rem;
   border: none;
-  border-radius: 24px;
+  border-radius: 30px;
   background: var(--rc-tile);
   color: var(--rc-text);
   font: inherit;
@@ -2178,7 +2180,7 @@ button.rc-banner {
 /* Landscape: wider, so a ride's details fit on their line. */
 @media (orientation: landscape) {
   .rc-cards {
-    grid-template-columns: repeat(auto-fill, minmax(min(10.5rem, 100%), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
   }
 }
 
@@ -2198,16 +2200,17 @@ button.rc-banner {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-size: 20px;
 }
 
 .rc-card b {
-  font-size: 1rem;
+  font-size: 26px;
   font-weight: 500;
 }
 
 .rc-card strong {
-  font-size: 1.55rem;
-  font-weight: 400;
+  font-size: 36px;
+  font-weight: 600;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
@@ -2222,8 +2225,8 @@ button.rc-banner {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.35rem;
-  max-width: 21rem;
+  gap: 0.6rem;
+  max-width: 30rem;
   margin: 2.2rem auto 0;
   text-align: center;
 }
@@ -2231,8 +2234,8 @@ button.rc-banner {
 .rc-empty-icon {
   display: grid;
   place-items: center;
-  width: 4.6rem;
-  height: 4.6rem;
+  width: 6rem;
+  height: 6rem;
   margin-bottom: 0.6rem;
   border-radius: 50%;
   background: var(--rc-tile);
@@ -2240,20 +2243,20 @@ button.rc-banner {
 }
 
 .rc-empty-icon svg {
-  width: 30px;
-  height: 30px;
+  width: 40px;
+  height: 40px;
 }
 
 .rc-empty-title {
   margin: 0;
-  font-size: 1.25rem;
-  font-weight: 500;
+  font-size: 32px;
+  font-weight: 600;
 }
 
 .rc-empty-text {
   margin: 0;
   color: var(--rc-muted);
-  font-size: 0.9rem;
+  font-size: var(--rc-type-label);
   line-height: 1.4;
 }
 
@@ -2269,8 +2272,8 @@ button.rc-banner {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  min-height: 58px;
-  padding: 0.7rem 0.8rem;
+  min-height: var(--rc-target-min);
+  padding: 0.9rem 1rem;
   border: none;
   border-radius: var(--rc-radius-sm);
   background: none;
@@ -2287,11 +2290,12 @@ button.rc-banner {
 
 .rc-toggle b {
   font-weight: 500;
+  font-size: 26px;
 }
 
 .rc-toggle small {
   color: var(--rc-muted);
-  font-size: 0.8rem;
+  font-size: 20px;
 }
 
 .rc-toggle i {
@@ -2330,8 +2334,8 @@ button.rc-banner {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  min-height: 46px;
-  padding: 0 1.2rem;
+  min-height: var(--rc-target-min);
+  padding: 0 2rem;
   border: none;
   border-radius: 999px;
   background: var(--rc-lime);
@@ -2339,6 +2343,7 @@ button.rc-banner {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+  font-size: 28px;
 }
 
 .rc-btn:disabled {
@@ -2355,8 +2360,8 @@ button.rc-banner {
 .rc-btn-wide {
   flex-shrink: 0;
   width: 100%;
-  min-height: 58px;
-  font-size: 1.05rem;
+  min-height: var(--rc-target-min);
+  font-size: 30px;
 }
 
 
@@ -2493,7 +2498,7 @@ button.rc-banner {
 .rc-rec-note {
   margin: 0;
   color: var(--rc-muted);
-  font-size: 0.85rem;
+  font-size: var(--rc-type-label);
   text-align: center;
 }
 
@@ -2507,10 +2512,11 @@ button.rc-banner {
 .rc-rec-hint {
   margin-top: 5cqi;
   color: var(--rc-muted);
-  font-size: 5.5cqi;
+  font-size: 8cqi;
 }
 
 .rc-rec .rc-actions {
+  width: 100%;
   margin-top: 0;
 }
 
@@ -2541,8 +2547,9 @@ button.rc-banner {
 
   .rc-rec .rc-actions {
     grid-area: actions;
-    flex-direction: column;
-    gap: 1rem;
+    grid-template-columns: minmax(0, 1fr);
+    width: min(26rem, 46vw);
+    gap: var(--rc-target-gap);
   }
 }
 
@@ -2567,6 +2574,7 @@ button.rc-banner {
 
 .rc-player {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.1rem;
   padding: 1rem;
   border-radius: var(--rc-radius);
@@ -2595,8 +2603,8 @@ button.rc-banner {
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  width: 5.4rem;
-  height: 5.4rem;
+  width: 6.5rem;
+  height: 6.5rem;
   overflow: hidden;
   border-radius: 20px;
   background: var(--rc-tile);
@@ -2604,8 +2612,8 @@ button.rc-banner {
 }
 
 .rc-player-art svg {
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
 }
 
 .rc-player-art img,
@@ -2634,8 +2642,8 @@ button.rc-banner {
 .rc-player-text b {
   display: -webkit-box;
   overflow: hidden;
-  font-size: 1.35rem;
-  font-weight: 500;
+  font-size: clamp(28px, 7.5vw, 36px);
+  font-weight: 600;
   line-height: 1.2;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -2644,7 +2652,7 @@ button.rc-banner {
 .rc-player-text small {
   overflow: hidden;
   color: var(--rc-muted);
-  font-size: 0.88rem;
+  font-size: var(--rc-type-label);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -2658,14 +2666,14 @@ button.rc-banner {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1.6rem;
+  gap: clamp(1rem, 4vw, var(--rc-target-gap));
 }
 
 .rc-transport button {
   display: grid;
   place-items: center;
-  width: 4.2rem;
-  height: 4.2rem;
+  width: var(--rc-target-min);
+  height: var(--rc-target-min);
   padding: 0;
   border: none;
   border-radius: 50%;
@@ -2676,20 +2684,20 @@ button.rc-banner {
 }
 
 .rc-transport button svg {
-  width: 26px;
-  height: 26px;
+  width: 44px;
+  height: 44px;
 }
 
 .rc-transport .rc-transport-play {
-  width: 5.4rem;
-  height: 5.4rem;
+  width: min(9rem, 30vw);
+  height: min(9rem, 30vw);
   background: var(--rc-lime);
   color: var(--rc-on-lime);
 }
 
 .rc-transport .rc-transport-play svg {
-  width: 32px;
-  height: 32px;
+  width: 56px;
+  height: 56px;
 }
 
 .rc-transport button:active:not(:disabled) {
@@ -2734,8 +2742,8 @@ button.rc-banner {
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  width: 2.9rem;
-  height: 2.9rem;
+  width: 4rem;
+  height: 4rem;
   overflow: hidden;
   border-radius: 12px;
   background: var(--rc-raised);
@@ -2746,8 +2754,8 @@ button.rc-banner {
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  width: 3.6rem;
-  height: 72px;
+  width: var(--rc-target-min);
+  height: var(--rc-target-min);
   padding: 0;
   border: none;
   border-radius: 22px;
@@ -2811,7 +2819,7 @@ button.rc-banner {
 
 .rc-rides-past .rc-section span {
   color: var(--rc-copy);
-  font-size: 0.8rem;
+  font-size: var(--rc-type-label);
   font-weight: 500;
   letter-spacing: 0.02em;
   text-transform: none;
@@ -2834,7 +2842,7 @@ button.rc-banner {
   }
 
   .rc-rides .rc-rec-face {
-    width: min(28vw, calc(100dvh - 11.5rem));
+    width: min(28vw, calc(100dvh - 12rem - var(--rc-top) - var(--rc-bottom)));
   }
 
   .rc-rides-past {
@@ -2849,8 +2857,8 @@ button.rc-banner {
 
 .rc-apps {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(4.9rem, 1fr));
-  gap: 0.9rem 0.4rem;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: 1.5rem 1rem;
   margin: 0.4rem 0 0;
   padding: 0;
   list-style: none;
@@ -2882,8 +2890,8 @@ button.rc-banner {
 
 .rc-app img,
 .rc-app i {
-  width: 56px;
-  height: 56px;
+  width: 72px;
+  height: 72px;
 }
 
 .rc-app i {
@@ -2900,7 +2908,7 @@ button.rc-banner {
 .rc-app span {
   max-width: 100%;
   overflow: hidden;
-  font-size: 0.78rem;
+  font-size: 20px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -2948,7 +2956,7 @@ button.rc-banner {
   flex: 1;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: repeat(4, minmax(5.6rem, 1fr));
-  gap: 0.6rem;
+  gap: var(--rc-target-gap) 1.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -2968,7 +2976,7 @@ button.rc-banner {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.6rem;
+  gap: 0.75rem;
   min-width: 0;
   padding: 0.6rem;
   border: none;
@@ -2989,8 +2997,8 @@ button.rc-banner {
 .rc-pick img,
 .rc-pick i {
   flex-shrink: 0;
-  width: 60px;
-  height: 60px;
+  width: 72px;
+  height: 72px;
 }
 
 .rc-pick i {
@@ -3007,7 +3015,7 @@ button.rc-banner {
 .rc-pick span {
   max-width: 100%;
   overflow: hidden;
-  font-size: 0.95rem;
+  font-size: var(--rc-type-label);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -3025,8 +3033,8 @@ button.rc-banner {
 }
 
 .rc-pick[data-add] svg {
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
 }
 
 @media (orientation: landscape) {
@@ -3075,8 +3083,8 @@ button.rc-banner {
 .rc-readouts dd {
   margin: 0;
   overflow: hidden;
-  font-size: clamp(1.45rem, 7vw, 2.3rem);
-  font-weight: 400;
+  font-size: clamp(2.25rem, 9vw, 3.5rem);
+  font-weight: 600;
   letter-spacing: -0.03em;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3085,83 +3093,147 @@ button.rc-banner {
 
 .rc-readouts dt {
   color: var(--rc-muted);
-  font-size: 0.82rem;
+  font-size: var(--rc-type-label);
 }
 
 .rc-tripview-arrived {
   margin: 0;
   color: var(--rc-ink);
-  font-size: 2.6rem;
+  font-size: 4rem;
   font-weight: 400;
   letter-spacing: -0.03em;
   text-align: center;
 }
 
 /* Round keys under the numbers: big for gloves, a word under each. */
+/* The actions a screen has (voice, end the trip; save or discard a ride): wide keys
+   for gloves, the word beside the icon. One that can't be undone is held for a second,
+   a bar filling as it's held (HoldButton). */
 .rc-actions {
-  display: flex;
-  justify-content: center;
-  gap: 2.4rem;
-  margin-top: 1.4rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: 1.25rem var(--rc-target-gap);
+  width: 100%;
 }
 
 .rc-action {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: 5.5rem;
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--rc-copy);
-  font: inherit;
-  cursor: pointer;
-}
-
-.rc-action span {
+  position: relative;
   display: grid;
-  place-items: center;
-  width: 4.8rem;
-  height: 4.8rem;
-  border-radius: 50%;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'icon label'
+    'icon hint';
+  align-items: center;
+  align-content: center;
+  column-gap: 1.1rem;
+  min-height: var(--rc-target-min);
+  padding: 0.75rem 1.4rem;
+  overflow: hidden;
+  border: none;
+  border-radius: 30px;
   background: var(--rc-tile);
   color: var(--rc-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
   transition: transform 80ms ease, background 150ms ease;
 }
 
-.rc-action span svg {
-  width: 28px;
-  height: 28px;
+.rc-action:active {
+  transform: scale(0.98);
 }
 
-.rc-action:active span {
-  transform: scale(0.95);
+.rc-action span {
+  grid-area: icon;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: var(--rc-raised);
+}
+
+.rc-action span svg {
+  width: 30px;
+  height: 30px;
 }
 
 .rc-action b {
-  font-size: 0.9rem;
-  font-weight: 500;
+  grid-area: label;
+  grid-row: 1 / 3;
+  overflow: hidden;
+  font-size: 28px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.rc-action[data-on] span,
-.rc-action[data-tone='go'] span {
+.rc-action:has(small) b {
+  grid-row: auto;
+  align-self: end;
+}
+
+.rc-action small {
+  grid-area: hint;
+  align-self: start;
+  color: var(--rc-muted);
+  font-size: 20px;
+}
+
+.rc-action[data-on] span {
   background: var(--rc-lime);
   color: var(--rc-on-lime);
 }
 
+.rc-action[data-tone='go'] {
+  background: var(--rc-lime);
+  color: var(--rc-on-lime);
+}
+
+.rc-action[data-tone='go'] span {
+  background: rgba(0, 0, 0, 0.12);
+}
+
+.rc-action[data-tone='go'] small {
+  color: var(--rc-on-lime);
+  opacity: 0.7;
+}
+
+.rc-action[data-tone='end'] {
+  color: var(--rc-warn);
+}
+
 .rc-action[data-tone='end'] span {
   background: rgba(255, 69, 58, 0.16);
-  color: var(--rc-warn);
 }
 
-.rc-action[data-tone='end'][data-confirm] span {
-  background: var(--rc-red);
-  color: #fff;
+.rc-action[data-confirm] small {
+  color: inherit;
+  opacity: 1;
+  font-weight: 600;
 }
 
-.rc-action[data-tone='end'][data-confirm] b {
-  color: var(--rc-warn);
+/* Held: a bar fills across the key; let go early and it empties. */
+.rc-hold-fill {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0.18;
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+  transition: transform 150ms ease;
+}
+
+.rc-action[data-holding] .rc-hold-fill {
+  transform: scaleX(1);
+  transition: transform var(--rc-hold-ms, 1s) linear;
+}
+
+.rc-action[data-holding] {
+  transform: none;
 }
 
 .rc-turns {
@@ -3198,21 +3270,22 @@ button.rc-banner {
 .rc-turn {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
-  min-height: 64px;
+  gap: 1.25rem;
+  min-height: 6rem;
   padding: 0.6rem 1rem;
   border-radius: 20px;
   background: var(--rc-tile);
 }
 
 .rc-turn .rc-glyph {
-  width: 2.4rem;
-  height: 2.4rem;
+  width: 4rem;
+  height: 4rem;
 }
 
 .rc-turn .rc-row-text b {
-  font-size: 1.15rem;
+  font-size: 36px;
   font-variant-numeric: tabular-nums;
+  font-weight: 600;
 }
 
 /* At the row's end: the flyover's side view and a signal at the junction. */
@@ -3250,6 +3323,7 @@ button.rc-banner {
 
 .rc-layout-choice b {
   font-weight: 500;
+  font-size: 28px;
 }
 
 .rc-layout-choice .rc-layout-pic {
@@ -3432,20 +3506,245 @@ button.rc-banner {
   }
 }
 
+/* ── Riding: what waits for a stop, and the handlebar's ring ── */
+
+/* A screen kept for a stop: a lock, a few words, the keys that stay. */
+.rc-locked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 1.5rem auto 0;
+  max-width: 44rem;
+  text-align: center;
+}
+
+.rc-locked-title {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  font-size: 2.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 1rem;
+  row-gap: 0.5rem;
+}
+
+.rc-locked-title svg {
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--rc-amber);
+}
+
+.rc-locked-text {
+  margin: 0;
+  color: var(--rc-muted);
+  font-size: var(--rc-type-label);
+}
+
+.rc-locked-keys {
+  width: 100%;
+  margin-top: 1.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  text-align: left;
+}
+
+/* Riding, the music page is the player alone, across the screen. */
+@media (orientation: landscape) {
+  .rc-music:not(:has(.rc-music-radio)) {
+    grid-template-columns: minmax(0, 36rem);
+    justify-content: center;
+  }
+
+  /* Landscape is short: Settings' pages go without the page's own name (each page has
+     its own), the handle slimmer, so two rows of three keys fit. */
+  .rc-page:has(.rc-settings-sheet) .rc-page-head {
+    display: none;
+  }
+
+  .rc-settings-sheet > .rc-section:first-child {
+    margin: 0 0.3rem 0.6rem;
+  }
+
+  .rc-page:has(.rc-settings-sheet) {
+    padding-top: 0.4rem;
+  }
+
+  .rc-settings-sheet {
+    padding-bottom: 0.5rem;
+  }
+
+  .rc-settings-sheet > .rc-keys {
+    row-gap: 1rem;
+  }
+
+  .rc-page-body > .rc-pager[data-axis='x'] > .rc-pager-dots {
+    top: 0.6rem;
+  }
+
+  .rc-empty-icon {
+    width: 4.5rem;
+    height: 4.5rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .rc-empty-title {
+    font-size: 28px;
+  }
+
+  .rc-handle {
+    min-height: 3.5rem;
+  }
+
+  .rc-page-head p {
+    font-size: var(--rc-type-label);
+  }
+
+  .rc-page-head {
+    margin-bottom: 0.75rem;
+  }
+
+  .rc-player-art {
+    width: 5rem;
+    height: 5rem;
+  }
+
+  .rc-transport .rc-transport-play {
+    width: 7.5rem;
+    height: 7.5rem;
+  }
+}
+
+/* Riding, the keys left on a screen come first, the lock under them. */
+.rc-keys + .rc-locked {
+  margin-top: 2rem;
+}
+
+.rc-keys + .rc-locked .rc-locked-title {
+  font-size: 1.75rem;
+}
+
+/* Settings: pages of six keys, swiped sideways, never scrolled. The module's guide is
+   the one page that scrolls. */
+.rc-page-body > .rc-pager {
+  height: 100%;
+}
+
+.rc-settings-sheet {
+  overflow: hidden;
+  padding: 0 0.2rem 2rem;
+}
+
+.rc-settings-sheet[data-scroll] {
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+}
+
+.rc-settings-sheet > .rc-section:first-child {
+  margin-top: 0.25rem;
+}
+
+/* Settings' own dots sit up by the page's name, clear of the keys. */
+.rc-page-body > .rc-pager[data-axis='x'] > .rc-pager-dots {
+  top: 0.95rem;
+  right: 0.5rem;
+  bottom: auto;
+  left: auto;
+  transform: none;
+}
+
+/* Editing a screen's places or stations: each marked, a tap takes it off. */
+.rc-keys[data-editing] .rc-key-wrap .rc-key {
+  box-shadow: inset 0 0 0 3px var(--rc-warn);
+}
+
+.rc-keys[data-editing] .rc-key-wrap .rc-key-icon {
+  background: rgba(255, 69, 58, 0.16);
+  color: var(--rc-warn);
+}
+
+.rc-pick {
+  position: relative;
+}
+
+.rc-pick-off {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--rc-red);
+  color: #fff;
+}
+
+.rc-picks[data-editing] .rc-pick:not([data-add]) {
+  box-shadow: inset 0 0 0 3px var(--rc-warn);
+}
+
+.rc-page-head .rc-apps-pick {
+  margin-top: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Riding, or a ride paused (save or discard it first), the recorder alone. */
+.rc-rides:has(.rc-rec[data-state='paused']) .rc-rides-past {
+  display: none;
+}
+
+@media (orientation: landscape) {
+  .rc-rides:not(:has(.rc-rides-past)),
+  .rc-rides:has(.rc-rec[data-state='paused']) {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+
+  .rc-rec[data-state='paused'] .rc-actions {
+    row-gap: 1rem;
+  }
+
+  /* Paused, no glow to make room for. */
+  .rc-rides .rc-rec[data-state='paused'] {
+    padding-block: 0;
+  }
+}
+
+/* By day, lime on white is faint: the lit dot and step bars take the accent. */
+.rc-device[data-theme='day'] .rc-pager-dots li[data-on],
+.rc-device[data-theme='day'] .rc-key-steps i[data-on] {
+  background: var(--rc-ink);
+}
+
+/* The handlebar's focus: one key at a time, ringed in the accent (focus.ts). */
+.rc-device [data-module-focus] {
+  outline: 4px solid var(--rc-ink);
+  outline-offset: 5px;
+}
+
+.rc-device :focus:not([data-module-focus]) {
+  outline: none;
+}
+
 /* ── Toast ────────────────────────────────────────────────── */
 
 .rc-toast {
   position: fixed;
-  top: calc(2.6rem + var(--rc-top));
+  top: calc(4.5rem + var(--rc-top));
   left: 50%;
   z-index: 30;
   max-width: min(30rem, calc(100% - 2rem));
   margin: 0;
-  padding: 0.7rem 1.1rem;
+  padding: 1rem 1.75rem;
   border-radius: 999px;
   background: var(--rc-raised);
   color: var(--rc-text);
-  font-size: 0.9rem;
+  font-size: var(--rc-type-label);
   transform: translateX(-50%);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }

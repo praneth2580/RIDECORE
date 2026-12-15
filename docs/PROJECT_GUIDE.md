@@ -38,8 +38,8 @@ Paths below are under `src/ridecore/` unless they say otherwise.
 RIDECORE is the home screen of an Android phone kept for riding and mounted on the bike. It works like a dedicated navigation device or a smartwatch, not like a phone app:
 
 - **Screens, not buttons.** Full-screen pages are swiped through in both directions and snap into place, with dots to say where you are. The dash (speed, the map with the next turn, the trip) is home. There are no tab bars and no sheets.
-- **What's on the screen is what you tap.** The recorder's face, a recent place, a trip card, an app icon. Ending a trip takes a second tap instead of a dialog.
-- **It goes back to the dash on its own:** when Home is pressed, after 30 seconds left on another screen, when a turn is near, and on arrival.
+- **What's on the screen is what you tap.** The recorder's face, a recent place, a trip card, an app icon. What can't be undone (End trip, Save ride, Discard) is held for a second, a bar filling as it's held, instead of a dialog; from the handlebar's OK, a second press.
+- **It goes back to the dash on its own:** when Home is pressed, after 30 seconds left on another screen (10 while riding), when a turn is near, and on arrival.
 - **It's a launcher.** It can be Android's home app, lists the phone's other apps to open them, and Back never leaves it.
 - **Music on the ride.** One swipe from the dash: whatever the phone's music apps play, with big keys to control it, and internet radio played by RIDECORE itself. The weather where the rider is can show on the dash and in the top line.
 - **One way up.** The first start asks whether the phone is mounted in landscape or portrait, and the screen is held that way. Every screen works in both.
@@ -186,7 +186,7 @@ While searching on Where to, the outer pager is held on that page instead (`hold
 |---|---|---|
 | Home pressed (RIDECORE is the home app) | Closes the full-screen map and the search, then shows the dash. A route being chosen stays chosen. | `homeRef`, the plugin's `home` event |
 | Back | Choosing a route: ends it. Map open: closes it. Searching: closes the search. Otherwise: shows the dash. Never leaves RIDECORE. | `backRef`, Capacitor's `backButton` |
-| 30 s untouched on another page | Each pager goes back home on its own. The outer one closes the search first. Not while a text field has focus, nor while the map has the screen. | `Pager`'s `returnAfterMs` |
+| 30 s untouched on another page (10 s while riding) | Each pager goes back home on its own. The outer one closes the search first. Not while a text field has focus, nor while the map has the screen. | `Pager`'s `returnAfterMs` |
 | A turn under 400 m away while navigating, or arriving | Both pagers jump to the dash | An effect on `turnNear` and `nav.status` |
 | A turn coming up while navigating (on the route, not rerouting) | The screen's edge on the turn's side glows, over any page | `turnGlow()` in `glow.ts`, drawn by `TurnGlowEdges` |
 
@@ -220,34 +220,36 @@ Not a `Page`: a `<main className="rc-cluster">` holding `SpeedDial`, `MapZone` a
 The readout shows one thing at a time, the first that applies: the **trip**, the **ride** being recorded, the **music** playing, the **weather**, else the **clock** (§8, `TripReadout`). Music and weather appear there only if their own dash parts are on, and the readout itself needs Trip on.
 
 ### `SettingsPage.tsx`
-Swiped down from the dash. Settings are `Key`s in grids, in five groups:
+Swiped down from the dash. Settings are `Key`s, six to a page, the pages swiped sideways in a `Pager` of their own (never a list to scroll in gloves); the handlebar's left and right turn them (`settingsRef.step()`):
 
-| Group | Keys |
+| Page | Keys |
 |---|---|
-| On the dash | Speed, Map, Trip, Where to, Music, Weather; Speed zoom (tapped through ×0.5, ×1, ×1.5) |
-| Status | Clock, Heading, Weather; Network, GPS, Headset, Battery (all in the top line) |
-| Riding | Voice; Turn glow; Fuel & food (the map's pins); Auto-record (every trip); Screen on (Always / Navigating) |
-| Mounted | Landscape or Portrait, as pictures |
-| Phone | Home app (its state says whether RIDECORE is it; a tap opens Android's home app screen); Music info (Allowed / Tap to allow: a tap opens Android's notification access screen); Offline maps (count and size, a tap lists them); Phone settings |
+| On the dash | Speed, Map, Trip, Where to, Music, Weather |
+| Top line | Clock, Heading, Network, GPS, Headset, Battery |
+| Riding | Voice; Turn glow; Speed zoom (tapped through ×0.5, ×1, ×1.5); Fuel & food (the map's pins); Auto-record (every trip); Day & night (Auto, Day, Night) |
+| Phone | Screen on (Always / Navigating); Mounted (Landscape / Portrait, tapped through); Home app (its state says whether RIDECORE is it; a tap opens Android's home app screen); Music info (Allowed / Tap to allow: a tap opens Android's notification access screen); Offline maps (count and size, a tap lists them); Phone settings |
+| Handlebar module | `ModuleSettings`: the one page that scrolls |
 
-Every key in the first two groups is one flag in `DashShows` (`dash.ts`), and so is Turn glow (`turnGlow`). The two Weather keys are separate: `weather` is the dash readout, `topWeather` the top line. Network, GPS, Headset and Battery each switch their mark wherever it shows. The home status is checked again whenever RIDECORE comes back to the front, so it updates after the rider returns from Android's settings. Music info follows the same phone media state as the Music screen, so it updates too.
+Riding, Settings is `Locked`: "Stop to change settings", with only Voice and Day & night.
+
+Every key on the first two pages is one flag in `DashShows` (`dash.ts`), and so is Turn glow (`turnGlow`). The one Weather key switches both of its places: `weather` is the dash readout, `topWeather` the top line. Network, GPS, Headset and Battery each switch their mark wherever it shows. The home status is checked again whenever RIDECORE comes back to the front, so it updates after the rider returns from Android's settings. Music info follows the same phone media state as the Music screen, so it updates too.
 
 ### `MusicPage.tsx` — Music
 Left of the dash: one swipe right from it. Built on `media.ts` and `radio.ts` (§9):
 
 - **The player:** what plays now, from the phone's music apps or RIDECORE's radio: the cover or station logo, the title, and a second line (artist and app, "Radio · tags", "Tuning in…", or the error). Three round keys: back, play/pause, next. Next and back step through the phone app's tracks, or through the station list the radio was started from. Tapping the title of the phone's music opens the app playing it.
 - **Show what plays:** while the phone hasn't given notification access, a key opens Android's screen for it (`device.openMediaAccess()`). The controls work without it.
-- **Favourite stations:** starred stations as keys, lit while playing. A tap plays one (or pauses it if it's the one playing); a long press unstars it.
+- **Favourite stations:** starred stations as keys, lit while playing. A tap plays one (or pauses it if it's the one playing); Edit, then a tap, unstars one (a long press still does). Riding, the page is the player alone.
 - **Radio:** up to 80 of the country's most played stations with HTTPS streams, from Radio Browser, each with a star. The country is India when the phone's time zone is India's, else the region in the phone's language settings (US is skipped, as many Indian phones are set to US English), else India. Read the first time the page comes into view, then kept for as long as RIDECORE runs. Without a connection it offers Try again.
 
 In landscape the player sits beside the radio list, which scrolls on its own.
 
 ### `AppsPage.tsx`
-Swiped up from the dash: the phone's apps as a grid of icons, sorted by name, from `device.listApps()`. A tap opens the app. A long press (Android's web view reports it as a context menu) pins or unpins it; pinned apps show first, under "Pinned". The list is read when the page comes into view and again when RIDECORE resumes. In a browser it says the list is on the phone only.
+Swiped up from the dash: the phone's apps as a grid of icons, sorted by name, from `device.listApps()`. A tap opens the app. Pick for Apps, then a tap (or a long press, which Android's web view reports as a context menu), pins or unpins it; pinned apps show first, under "Pinned". The list is read when the page comes into view and again when RIDECORE resumes. In a browser it says the list is on the phone only.
 
 ### `GoPage.tsx` — Where to
 Typing on a mounted phone is slow, so taps come first:
-1. **Again:** the last six places gone to, as keys (`recent.ts`). A long press forgets one.
+1. **Again:** the last six places gone to, as keys (`recent.ts`). Edit, then a tap, forgets one (a long press still does). Riding, the last four alone, and "Stop to search".
 2. **Saved trips:** cards with the route's shape, distance and time (`routeLibrary.list()`, read again each time the page comes into view).
 3. **Search:** one field; the keyboard's search key runs it (Nominatim, through `searchPlaces`, nearest first, so it needs a connection). Only the newest search shows its results.
 
@@ -256,13 +258,13 @@ A tap in the field starts searching (`onSearching(true)`): the page becomes a fi
 ### `TripPage.tsx` — the trip under way
 Replaces Where to while navigation is `navigating`, `rerouting`, `paused` or `arrived`. Titled "Trip", with the destination (or saved trip's name) under it:
 - Time to go, distance left and arrival, as big as the dash's numbers.
-- Two round keys: Voice on/off, and End trip. End needs a second tap within 3 seconds ("Tap again"); after arriving it's a single tap on Finish.
+- Two wide keys: Voice on/off, and End trip, held for a second (`HoldButton`); after arriving it's a single tap on Finish. Riding, the next three turns instead of eight.
 - The next 8 turns (`turns.ts`), each with its arrow and distance. Beside the rest in landscape, under it in portrait.
 
 ### `RidesPage.tsx` — Rides
 Two swipes right of the dash, beyond Where to. On top, the recorder (`components/Recorder.tsx`): one big face to tap to record, pause, carry on (`rideLogService.start/pause/resume`). While a ride is on, the face shows REC (a blinking red dot) or Paused, the distance, the running time (blinking while paused, like a stopwatch), the average speed (`averageKmh()`, after 30 s and 100 m) and a glyph for what a tap does: pause, or a red play to carry on.
 
-While recording the face is the only control: a note under it says "Pause to save or discard" ("Saves itself when the trip ends" for a ride navigation started). Paused, two round keys appear: Save ride (`rideLogService.finish()`; the saved toast comes from `useRideCore`) and Discard (`rideLogService.discard()`), which takes a second tap within 3 s, like End trip. In landscape they stand beside the face. The line under the title (`recorderLine()`) says Recording, Recording with navigation, Paused, Auto-record on or Not recording, and is red while recording.
+While recording the face is the only control: a note under it says "Pause to save or discard" ("Saves itself when the trip ends" for a ride navigation started). Paused, two wide keys appear, each held for a second (`HoldButton`): Save ride (`rideLogService.finish()`; the saved toast comes from `useRideCore`) and Discard (`rideLogService.discard()`). In landscape they stand beside the face; past rides hide until one is pressed. Riding, the recorder alone. The line under the title (`recorderLine()`) says Recording, Recording with navigation, Paused, Auto-record on or Not recording, and is red while recording.
 
 Under it, "Past rides", with how many and how far in all on the right (`rideTotals()`): every ride recorded, newest first, as cards: the track's shape, its name, distance, moving time and top speed (left out when the GPS never gave one), and date. Read again each time the page comes into view and when a ride is saved. In landscape the recorder has its own half and the rides scroll beside it. A tap on a ride shows it on the map: `App` opens `map` mode without following the rider, then calls `rideLogService.showOnMap()` 80 ms later, so the ride is framed at the map's full-screen size. Closing the map hides it again.
 
@@ -272,9 +274,11 @@ Under it, "Past rides", with how many and how far in all on the right (`rideTota
 
 | File | What it is |
 |---|---|
-| `Pager.tsx` | The watch-like pager. Its children are pages, laid side by side (`x`) or stacked (`y`); CSS scroll snapping does the swiping. It works out the page in view from the scroll position, draws the dots, and exposes `show(index, smooth?)`. `hold` pins it to one page, also when the screen resizes (the keyboard, the phone turning); `solo` hides the other pages too. After `returnAfterMs` without a touch, key press, scroll or focus inside it, it goes back to `home`, calling `onReturn` first. |
+| `Pager.tsx` | The watch-like pager. Its children are pages, laid side by side (`x`) or stacked (`y`); CSS scroll snapping does the swiping. It works out the page in view from the scroll position, draws the dots, and exposes `show(index, smooth?)`, `step(delta)` (the handlebar's arrows) and `page(index)` (a page's element, for the focus ring). `hold` pins it to one page, also when the screen resizes (the keyboard, the phone turning); `solo` hides the other pages too. After `returnAfterMs` without a touch, key press, scroll or focus inside it, it goes back to `home`, calling `onReturn` first. |
 | `Page.tsx` | One screen: a small centred title, an optional line under it (`subTone="live"` makes it red), an optional `top` that stays put (the search field), and the body. `fill` makes it exactly one screen, its body scrolling inside. `handle` puts a "Dash" grip on the edge toward the dash (Settings: bottom, Apps: top), outside the body, so a swipe on it goes back however long the list; a tap does too. |
 | `Recorder.tsx` | The ride recorder's face, and once paused its Save ride and Discard keys, on the Rides screen. |
+| `HoldButton.tsx` | A key for what can't be undone: held `HOLD_MS` (1 s), a bar filling as it's held; a tap does nothing. Pressed with no pointer (the handlebar's OK, a keyboard), a second press within 3 s confirms ("Press again"). |
+| `Locked.tsx` | A screen kept for a stop while riding: a lock, a few words ("Stop to change settings"), the keys that stay. |
 | `Key.tsx` | A device key: an icon, a word or two and a state, lit lime when on. `on` makes it a switch; `steps` draws dots for a setting with a few values. Without either it's an action key. |
 | `Toggle.tsx` | A whole-row on/off switch with a hint. Only used for Expressways in the route panel. |
 | `MapZone.tsx` | The map in all three modes (§5.2): `MapView`, the turn banner (a button when it says Arrived), "Where to?" when idle, the close chip and "back to me" in `map` mode, or the route panel in `route` mode. It tells `mapService` what the banner, buttons or panel cover (`setTopInset`, `setBottomInset`, `setSideInset`) so the rider and routes stay clear of them, re-measuring on every resize. It switches zoom by speed on in `dash` mode (§11). |
@@ -302,7 +306,8 @@ Under it, "Past rides", with how many and how far in all on the right (`rideTota
 | `radio.ts` | Internet radio. `fetchStations(country)` asks Radio Browser for the country's most played stations (HTTPS only, broken ones hidden, 12 s timeout); `parseStations()` keeps HTTPS streams and logos, each name once, with two tags; `radioCountry()` picks the country (§7). The player (`radio`) is one HTML audio element in the web view: a station still silent after 15 s has failed, and a paused live stream starts again from now. Favourites: `loadFavourites()`, `toggleFavourite()`, at most 12, kept in `ridecore.radioFavourites`. HTTPS only because the app is served over `https` (`androidScheme`) with mixed content off. | `radio.test.ts` |
 | `weather.ts` | The weather from Open-Meteo: temperature, a WMO weather code in words (`describeWeather()`), wind, and the highest chance of rain over the next three hours (`parseWeather()`). `useWeather()` asks about the rider's position rounded to a ~5 km grid (`weatherSpot()`, 0.05°), so only that square is sent and moving across town doesn't fetch again. Read again every 15 minutes, on resume, and on riding into the next square. | `weather.test.ts` |
 | `status.ts` | The phone's state for the top line. `networkMark()` picks what to show: airplane mode; else Wi-Fi; else signal bars with a SIM; else "Offline" (nothing when online without either). A word only when something's wrong: "No signal" (0 bars), "No internet", "Offline". `headsetName()`: the headset's name, or "Bluetooth" / "Headset". `usePhoneStatus(active)` follows the `status` event and reads again on resume and every 15 s while active. Also `useMediaQuery()`. | `status.test.ts` |
-| `riding.ts` | Riding or stopped, for screens to keep to a glance while moving: riding from 8 km/h, stopped again at 5 km/h, stopped after 30 s with no speed (`stepRiding`). `useRiding(kmh, now)` redraws only on a change; `App` sets `data-riding` on the device from the GPS speed. | `riding.test.ts` |
+| `riding.ts` | Riding or stopped, for screens to keep to a glance while moving: riding from 8 km/h, stopped again at 5 km/h, stopped after 30 s with no speed (`stepRiding`). `App` hands it down in `RidingContext`; a screen reads it with `useIsRiding()`. `useRiding(kmh, now)` redraws only on a change; `App` sets `data-riding` on the device from the GPS speed. | `riding.test.ts` |
+| `focus.ts` | The handlebar's focus ring: away from the dash, up and down move it through the keys of the screen in view (`moveFocus`, `stepIndex`), OK presses the ringed one (`pressFocus`); a touch or another screen clears it. |
 | `daylight.ts` | Day or night for the screen: the sun's height at the rider's position, worked out on the phone (`sunElevation`, `themeAt`: day from 2° below the horizon), or the clock with no place known. `useScreenTheme(fix, now)` gives the rider's pick (Settings → Day & night: Auto, Day, Night) or the sun's; `App` sets `data-theme` on the device. | `daylight.test.ts` |
 | `glow.ts` | `turnGlow(kind, distance, speed)`: the edge glow for the next turn, or null. The side from the turn's kind (left, right; a U-turn right; arriving both); where it starts from the speed (12 s out, 150–500 m); its strength from 0.3 to 1 as the turn comes (0.65 of that for a slight turn); urgent inside 35 m or 3 s. | `glow.test.ts` |
 | `format.ts` | Speed in km/h (none for a stale fix), the clock and date in the phone's own format, compass points, the ride timer, file sizes. | — |

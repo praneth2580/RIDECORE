@@ -192,7 +192,12 @@ TrailCompass's map theme colours the basemap, routes and markers. RIDECORE's col
   - Every screen in landscape and portrait.
   - With RIDECORE as the home app: Home returns to the dash, and Back never leaves it.
   - Swiping up lists the phone's apps, and they open and pin.
-  - The dash comes back after 30 s alone, and when a turn is near.
+  - The dash comes back after 30 s alone (10 s riding), and when a turn is near.
+  - Riding (over 8 km/h): Settings, Where to, Music, Rides and the apps lock down to what's
+    left for a ride; stopped, they open again.
+  - End trip, Save ride and Discard: a tap does nothing, a second's hold does it.
+  - With the module (or `?module` and the arrow keys in a browser): off the dash, Down
+    rings a key, OK presses it; held keys ask for OK twice.
   - Voice prompts come through a headset, and the headset shows in the dash's corner.
   - The top line follows the signal: SIM bars, Wi-Fi, airplane mode, no connection.
   - Day & night: auto switches at sunrise and sunset; by day the map is light and the turn's card lime.

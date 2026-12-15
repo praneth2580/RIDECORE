@@ -29,16 +29,18 @@ RIDECORE turns a phone you keep on the handlebar into a riding device. It become
 
 - **A dash you read at a glance.** Speed in big numbers, the live map with the next turn over it, and the time to go, distance left and arrival beside it. With no trip under way, the same spot shows the ride being recorded, what's playing (tap to pause) or the weather. The top line has the time, heading and temperature, with an umbrella when rain is likely in the next three hours. The phone's state sits on the right of the top line, the way a car's warning lights do: signal bars if there's a SIM (or Wi-Fi, or "Offline"), GPS, a connected helmet headset, and the battery. A word only appears when something's wrong, like "No signal" or "GPS lost". Switch off any part you don't want (Settings → On the dash and Status), and the rest takes its room.
 - **A map that rides with you.** It follows you and zooms out as you speed up, back in as you slow down. Settings → Speed zoom picks how far: ×0.5, ×1 or ×1.5. It's dark, in the dash's colours, with your route in green. Tap it to look around.
-- **One tap to go again.** Typing on a mount is slow, so your last six places come first on Where to, a tap each. Hold one to forget it. Search is there for somewhere new.
+- **One tap to go again.** Typing on a mount is slow, so your last six places come first on Where to, a tap each. Edit forgets one. Search is there for somewhere new.
 - **Routes for bikes.** Fastest, Shortest or Less traffic, with up to three routes to compare before you start. Expressways closed to two-wheelers stay off unless you allow them. Both choices are kept for the next trip.
 - **Voice turn-by-turn.** Prompts timed to your speed, into your helmet headset. Miss a turn and it finds a new route.
 - **Turns you see from the corner of your eye.** As a turn comes up, the screen's edge on that side glows lime, brighter as you get closer, and pulses when it's time to turn. Arriving lights both edges green. It starts earlier the faster you ride. Settings → Turn glow switches it off. Routes are worked out on the phone, so once a trip is planned, guidance keeps going when the signal drops.
-- **A ride recorder.** One big face: tap it to record, to pause and to carry on. It shows the distance, the time and your average speed. Pause it to **Save ride** or **Discard** it, so a gloved tap can't end a ride by mistake. It keeps recording with the screen off. Every ride is kept with its shape, distance, moving time and top speed. Or switch on Auto-record and every trip records itself.
+- **A ride recorder.** One big face: tap it to record, to pause and to carry on. It shows the distance, the time and your average speed. Pause it to **Save ride** or **Discard** it, each held for a second, so a gloved tap can't end a ride by mistake. It keeps recording with the screen off. Every ride is kept with its shape, distance, moving time and top speed. Or switch on Auto-record and every trip records itself.
 - **Music on the ride.** A swipe right of the dash: what any music app on the phone is playing, with big keys to play, pause, go back and skip. Or internet radio in RIDECORE itself: star the stations you like and they come first, then the most played in your country. One plays at a time.
-- **A real home screen.** Make RIDECORE the phone's home app. Home always brings the dash back, Back never leaves it, and your music, calls and other apps are a swipe up. Hold an app to pin it to the top.
+- **A real home screen.** Make RIDECORE the phone's home app. Home always brings the dash back, Back never leaves it, and your music, calls and other apps are a swipe up. Pick the apps you ride with and they come first.
 - **Mounted your way.** Landscape or portrait, chosen the first time you open it and held either way up. The screen stays on all the time, or only while you navigate.
 - **The whole screen.** Android's status and navigation bars are hidden; RIDECORE shows the time, signal and battery itself. Swipe in from an edge to see Android's bars for a moment.
-- **Back to the dash on its own.** Leave another screen alone for 30 seconds, or come up to a turn, and the dash returns.
+- **Only a glance while riding.** Once you're moving, settings, search and the app drawer wait for a stop; what's left is big and a tap away: voice, day and night, your last places, the music keys, the recorder.
+- **Worked from the handlebar.** With the handlebar module, Up and Down move a ring from key to key on any screen and OK presses it.
+- **Back to the dash on its own.** Leave another screen alone for 30 seconds (10 while riding), or come up to a turn, and the dash returns.
 
 ## Swipe it like a watch
 
@@ -61,7 +63,7 @@ The way back is always the way you came. Settings and Apps have nothing beside t
 | **Where to** | Your last places as keys, then search. While a trip is under way, it's the trip instead: time to go, distance left, arrival, voice on or off, End (tap twice) and the next eight turns. |
 | **Rides** | The recorder's big face: tap it to record, pause and carry on; paused, **Save ride** or **Discard**. Under it, every ride you've recorded, drawn as its shape with its name, and all of them added up. Tap one to see it on the map. |
 | **Settings** | Big keys, lit when on: what the dash and the top line show, day or night, speed zoom, voice, turn glow, fuel and food on the map, auto-record, screen on, how the phone is mounted, the home app, music info, and the way out to the phone's own settings. |
-| **Apps** | The phone's other apps. Tap to open, hold to pin. |
+| **Apps** | The phone's other apps. Tap to open; Edit to pick the ones you ride with. |
 
 Choosing a route is done stopped. Pick a place and the map takes the whole screen with the routes on offer and **Start**. Scroll down for the route type and expressways.
 
@@ -92,7 +94,7 @@ Android 6.0 or newer, with GPS. There's no iPhone version. An old phone you no l
 <details>
 <summary><strong>Can I still use my other apps?</strong></summary>
 
-Yes. Swipe up from the dash for all of them: tap one to open it, hold one to pin it to the top. Home brings you back to the dash.
+Yes. Swipe up from the dash for all of them: tap one to open it; **Pick for Apps** puts it on the screen before them. Home brings you back to the dash.
 </details>
 
 <details>

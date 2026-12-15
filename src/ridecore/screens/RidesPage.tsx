@@ -3,6 +3,7 @@ import { formatDuration, formatKm, formatSavedAt, rideLogService, type RideRecor
 import { Page } from '../components/Page';
 import { Recorder, type RecorderProps } from '../components/Recorder';
 import { TrackThumb } from '../components/TrackThumb';
+import { useIsRiding } from '../riding';
 import { recorderLine, rideTotals, topKmh } from '../recording';
 
 interface RidesPageProps extends RecorderProps {
@@ -15,6 +16,7 @@ interface RidesPageProps extends RecorderProps {
  * Rides, the screen beyond Where to: the recorder's face to start, pause and save a ride,
  * and every ride recorded under it, newest first, as cards with its shape and name, all
  * of them added up in the heading. Tap one to see it on the map. Side by side in landscape.
+ * Riding, the recorder alone.
  */
 export function RidesPage({ active, onShowRide, core, onRun }: RidesPageProps) {
   const [rides, setRides] = useState<RideRecord[] | null>(null);
@@ -22,6 +24,8 @@ export function RidesPage({ active, onShowRide, core, onRun }: RidesPageProps) {
   const recording = core.ride?.id ?? null;
   const state = recorderLine(core.ride, rideLogService.getAutoRecord());
   const totals = rides ? rideTotals(rides) : null;
+  // Riding: the recorder alone; the list waits for a stop.
+  const riding = useIsRiding();
 
   useEffect(() => {
     if (!active) return;
@@ -39,6 +43,7 @@ export function RidesPage({ active, onShowRide, core, onRun }: RidesPageProps) {
     <Page title="Rides" sub={state.text} subTone={state.live ? 'live' : undefined} fill>
       <div className="rc-rides">
         <Recorder core={core} onRun={onRun} />
+        {riding ? null : (
         <section className="rc-rides-past" aria-label="Past rides">
           <h3 className="rc-section">
             Past rides
@@ -74,6 +79,7 @@ export function RidesPage({ active, onShowRide, core, onRun }: RidesPageProps) {
             </ul>
           )}
         </section>
+        )}
       </div>
     </Page>
   );

@@ -3,6 +3,10 @@ import { Children, useCallback, useEffect, useImperativeHandle, useLayoutEffect,
 export interface PagerHandle {
   /** Scrolls to a page: smoothly, unless told otherwise. */
   show(index: number, smooth?: boolean): void;
+  /** The page this many along from the one in view (the handlebar's arrows), kept to the ends. */
+  step(delta: number): void;
+  /** A page's element, for the handlebar's focus to find its keys. */
+  page(index: number): HTMLElement | null;
 }
 
 interface PagerProps {
@@ -68,7 +72,18 @@ export function Pager({ children, axis, home = 0, hold, solo = false, onPage, re
     [offsetOf, x],
   );
 
-  useImperativeHandle(ref, () => ({ show }), [show]);
+  const count = pages.length;
+  const step = useCallback(
+    (delta: number) => show(Math.min(count - 1, Math.max(0, currentRef.current + delta))),
+    [show, count],
+  );
+
+  const page = useCallback((index: number) => {
+    const el = scrollerRef.current?.children[index];
+    return el instanceof HTMLElement ? el : null;
+  }, []);
+
+  useImperativeHandle(ref, () => ({ show, step, page }), [show, step, page]);
 
   // Starts at home, before the first frame shows.
   useLayoutEffect(() => {

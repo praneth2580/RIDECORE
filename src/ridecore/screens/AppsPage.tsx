@@ -1,14 +1,17 @@
+import { useState } from 'react';
 import { PICKS_MAX, pickedApps, type PhoneApps } from '../apps';
 import type { PhoneApp } from '../device';
 import { AppIcon } from '../components/AppIcon';
 import { Empty } from '../components/Empty';
-import { GridIcon } from '../components/Icons';
+import { CheckIcon, CloseIcon, EditIcon, GridIcon } from '../components/Icons';
+import { Locked } from '../components/Locked';
+import { useIsRiding } from '../riding';
 import { Page } from '../components/Page';
 
 interface AppsPageProps {
   phone: PhoneApps;
   onOpen: (app: PhoneApp) => void;
-  /** Held: taken off this screen. */
+  /** Taken off this screen: tapped while editing, or held. */
   onHold: (app: PhoneApp) => void;
   /** On to every app, the drawer a swipe further up. */
   onAll: () => void;
@@ -19,26 +22,33 @@ interface AppsPageProps {
 /**
  * The apps a ride needs (music, calls, messages…), a swipe up from the dash: the few
  * the rider picked from all the phone's apps, as big keys to hit with gloves on. Every
- * app is a swipe further, where holding one puts it here.
+ * app is a swipe further, where Pick (or holding one) puts it here; Edit here takes one
+ * off. Riding, other apps wait for a stop.
  */
 export function AppsPage({ phone, onOpen, onHold, onAll, onBack }: AppsPageProps) {
   const { supported, apps } = phone;
   const picked = pickedApps(apps ?? [], phone.picks);
+  const [editMode, setEditing] = useState(false);
+  const riding = useIsRiding();
+  const editing = editMode && picked.length > 0;
   return (
     <Page title="Apps" fill handle={{ edge: 'top', onBack }}>
-      {!supported ? (
+      {riding ? (
+        <Locked title="Stop to open apps" text="Music, calls and the screens stay on the handlebar." />
+      ) : !supported ? (
         <Empty icon={<GridIcon />} title="On the phone only" text="As the phone's home screen, RIDECORE lists its apps here to open them." />
       ) : !apps ? (
         <p className="rc-note">Loading apps…</p>
       ) : (
         <div className="rc-picks-screen">
-          <ul className="rc-picks">
+          <ul className="rc-picks" data-editing={editing ? 'true' : undefined}>
             {picked.map((app) => (
               <li key={app.packageName}>
                 <button
                   type="button"
                   className="rc-pick"
-                  onClick={() => onOpen(app)}
+                  aria-label={editing ? `Take ${app.label} off` : undefined}
+                  onClick={() => (editing ? onHold(app) : onOpen(app))}
                   onContextMenu={(event) => {
                     // A long press: Android's browser calls it a context menu.
                     event.preventDefault();
@@ -47,10 +57,23 @@ export function AppsPage({ phone, onOpen, onHold, onAll, onBack }: AppsPageProps
                 >
                   <AppIcon app={app} />
                   <span>{app.label}</span>
+                  {editing ? (
+                    <em className="rc-pick-off" aria-hidden>
+                      <CloseIcon />
+                    </em>
+                  ) : null}
                 </button>
               </li>
             ))}
-            {picked.length < PICKS_MAX ? (
+            {picked.length > 0 ? (
+              <li>
+                <button type="button" className="rc-pick" data-add="true" onClick={() => setEditing(!editing)}>
+                  <i aria-hidden>{editing ? <CheckIcon /> : <EditIcon />}</i>
+                  <span>{editing ? 'Done' : 'Edit'}</span>
+                </button>
+              </li>
+            ) : null}
+            {!editing && picked.length < PICKS_MAX ? (
               <li>
                 <button type="button" className="rc-pick" data-add="true" onClick={onAll}>
                   <i aria-hidden>
@@ -62,9 +85,11 @@ export function AppsPage({ phone, onOpen, onHold, onAll, onBack }: AppsPageProps
             ) : null}
           </ul>
           <p className="rc-note" data-center>
-            {picked.length > 0
-              ? 'Swipe up for all apps. Hold one here to take it off'
-              : `Swipe up for all apps, and hold the ones you ride with (up to ${PICKS_MAX}) to put them here`}
+            {editing
+              ? 'Tap an app to take it off'
+              : picked.length > 0
+                ? 'Swipe up for all apps'
+                : `Swipe up for all apps, and pick the ones you ride with (up to ${PICKS_MAX})`}
           </p>
         </div>
       )}

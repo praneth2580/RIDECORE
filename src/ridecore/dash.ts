@@ -22,13 +22,13 @@ export interface DashShows {
   clock: boolean;
   /** The top line's compass heading. */
   heading: boolean;
-  /** The SIM's signal, Wi-Fi or offline: in a corner of the dash, else the top line. */
+  /** The SIM's signal, Wi-Fi or offline, in the top line. */
   network: boolean;
-  /** GPS: in a corner of the dash, else the top line. */
+  /** GPS, in the top line. */
   gps: boolean;
-  /** A connected headset: in a corner of the dash, else the top line. */
+  /** A connected headset, in the top line. */
   headset: boolean;
-  /** The battery: in a corner of the dash, else the top line. */
+  /** The battery, in the top line. */
   battery: boolean;
   /** The top line's temperature, with an umbrella when rain is likely. */
   topWeather: boolean;

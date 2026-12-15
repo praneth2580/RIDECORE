@@ -27,7 +27,8 @@ import { followCutout } from '../cutout';
 import { networkMark, usePhoneStatus } from '../status';
 import { useWeather } from '../weather';
 import { useScreenTheme } from '../daylight';
-import { useRiding } from '../riding';
+import { RidingContext, useRiding } from '../riding';
+import { clearFocus, moveFocus, pressFocus } from '../focus';
 import { MapZone, type ZoneMode } from '../components/MapZone';
 import { TurnGlowEdges } from '../components/TurnGlowEdges';
 import { turnGlow } from '../glow';
@@ -68,8 +69,12 @@ const DASH_ROW = 1;
 const APPS_ROW = 2;
 const ALL_APPS_ROW = 3;
 
-/** Left on another screen this long, the device goes back to the dash, like a watch to its face. */
+/**
+ * Left on another screen this long, the device goes back to the dash, like a watch to its
+ * face: sooner while riding, when the dash is what's needed.
+ */
 const RETURN_AFTER_MS = 30_000;
+const RETURN_RIDING_MS = 10_000;
 /** A turn this close brings the dash back, whatever page is showing. */
 const TURN_NEAR_M = 400;
 
@@ -107,6 +112,7 @@ export function App() {
   const pagerRef = useRef<PagerHandle>(null);
   const columnRef = useRef<PagerHandle>(null);
   const goRef = useRef<GoPageHandle>(null);
+  const settingsRef = useRef<PagerHandle>(null);
   const core = useRideCore(setToast);
   const battery = useBattery();
   const { nav, fix } = core;
@@ -137,6 +143,14 @@ export function App() {
     mapService.setOverlaysShown(false);
     localStorage.setItem(PINS_DEFAULT_KEY, 'off');
   }, []);
+
+  // The handlebar's focus ring goes once the screen is touched, or another screen shows.
+  useEffect(() => {
+    const off = () => clearFocus();
+    window.addEventListener('pointerdown', off, { capture: true, passive: true });
+    return () => window.removeEventListener('pointerdown', off, { capture: true });
+  }, []);
+  useEffect(() => clearFocus(), [page, row, mode]);
 
   // The phone's music, followed for as long as RIDECORE runs.
   useEffect(() => followMedia(), []);
@@ -229,12 +243,29 @@ export function App() {
     // The handlebar module's buttons (module/README.md), each doing what the rider set
     // it to (Settings → Handlebar module → Buttons). The phone has already done its own
     // (volume, calls): those only come here to say what got in the way.
-    actionRef.current = ({ action, done, problem }) => {
+    actionRef.current = (event) => {
+      const { action, done, problem } = event;
       if (problem) {
         setToast({ message: problem, tone: 'error' });
         return;
       }
       if (done) return;
+      // Away from the dash, up and down move the focus ring and OK presses the ringed key
+      // (focus.ts); left and right still turn screens, or Settings' pages.
+      const onDash = mode === 'dash' && page === DASH && row === DASH_ROW;
+      const screen = page === DASH ? columnRef.current?.page(row) : pagerRef.current?.page(page);
+      if (!onDash && screen && !event.press.hold) {
+        if (event.press.button === 'up' || event.press.button === 'down') {
+          moveFocus(screen, event.press.button === 'up' ? -1 : 1);
+          return;
+        }
+        if (event.press.button === 'ok' && pressFocus()) return;
+      }
+      if (page === DASH && row === 0 && (action === 'screen-left' || action === 'screen-right')) {
+        clearFocus();
+        settingsRef.current?.step(action === 'screen-left' ? -1 : 1);
+        return;
+      }
       switch (action) {
         // Where a swipe wouldn't go (the map has the screen, a search is open), nor do these.
         case 'screen-left':
@@ -396,6 +427,7 @@ export function App() {
 
   const dash = mode === 'dash';
   return (
+    <RidingContext value={riding}>
     <div
       className="rc-device"
       data-status={nav.status}
@@ -422,7 +454,7 @@ export function App() {
         hold={hold}
         solo={!dash}
         onPage={changePage}
-        returnAfterMs={RETURN_AFTER_MS}
+        returnAfterMs={riding ? RETURN_RIDING_MS : RETURN_AFTER_MS}
         onReturn={() => goRef.current?.clear()}
       >
         <MusicPage active={page === MUSIC} onNote={(message, tone) => setToast({ message, tone })} />
@@ -434,7 +466,7 @@ export function App() {
           hold={dash ? null : DASH_ROW}
           solo={!dash}
           onPage={setRow}
-          returnAfterMs={RETURN_AFTER_MS}
+          returnAfterMs={riding ? RETURN_RIDING_MS : RETURN_AFTER_MS}
         >
           <Page title="Settings" fill handle={{ edge: 'bottom', onBack: showDash }}>
             <SettingsPage
@@ -448,6 +480,7 @@ export function App() {
               onDash={changeShows}
               screenMode={screen.mode}
               onScreenMode={screen.setMode}
+              pagerRef={settingsRef}
             />
           </Page>
 
@@ -542,6 +575,7 @@ export function App() {
         </p>
       ) : null}
     </div>
+    </RidingContext>
   );
 }
 

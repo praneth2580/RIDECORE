@@ -457,3 +457,25 @@ export const ResetIcon = () => (
     <path d="M4.5 4.5v4h4" />
   </Icon>
 );
+
+export const LockIcon = () => (
+  <Icon>
+    <rect x="5" y="11" width="14" height="10" rx="2" />
+    <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+  </Icon>
+);
+
+export const EditIcon = () => (
+  <Icon>
+    <path d="M4 20h4L19 9l-4-4L4 16z" />
+    <path d="m13.5 6.5 4 4" />
+  </Icon>
+);
+
+/** A phone on its side: how it's mounted. */
+export const MountIcon = () => (
+  <Icon>
+    <rect x="3" y="6.5" width="18" height="11" rx="2.5" />
+    <path d="M18 10.5v3" />
+  </Icon>
+);

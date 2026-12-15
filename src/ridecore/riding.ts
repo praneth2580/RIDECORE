@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 
 /**
  * Riding or stopped. Riding, the screens keep to what a glance can take: no typing, no
@@ -35,4 +35,11 @@ export function useRiding(kmh: number | null, now: number): boolean {
     setRiding(state.current.riding);
   }, [kmh, now]);
   return riding;
+}
+
+/** Riding or not, for any screen to keep to a glance while the bike moves. */
+export const RidingContext = createContext(false);
+
+export function useIsRiding(): boolean {
+  return useContext(RidingContext);
 }

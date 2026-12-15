@@ -12,7 +12,9 @@ import {
 import { Empty } from '../components/Empty';
 import { Key } from '../components/Key';
 import { Page } from '../components/Page';
-import { CloseIcon, PinIcon, RecentIcon, SearchIcon } from '../components/Icons';
+import { CheckIcon, CloseIcon, EditIcon, PinIcon, RecentIcon, SearchIcon } from '../components/Icons';
+import { Locked } from '../components/Locked';
+import { useIsRiding } from '../riding';
 import { TrackThumb } from '../components/TrackThumb';
 import { forgetPlace, loadRecentPlaces, rememberPlace, stopFor, type RecentPlace } from '../recent';
 
@@ -42,12 +44,15 @@ interface GoPageProps {
 
 /** The pager waits this long for the page to arrive before the keyboard opens. */
 const FOCUS_AFTER_MS = 450;
+/** Riding: the last few places, one tap each, and nothing else. */
+const PLACES_RIDING = 4;
 
 /**
  * Where to ride. Typing on a mounted phone is slow, so what was ridden to before comes
- * first, one tap each: recent places as keys (hold one to forget it), saved trips as
- * cards. Or search a place (the keyboard's search key; OpenStreetMap's Nominatim, so it
- * needs a connection).
+ * first, one tap each: recent places as keys (Edit, then a tap, forgets one), saved
+ * trips as cards. Or search a place (the keyboard's search key; OpenStreetMap's
+ * Nominatim, so it needs a connection). Riding, only the last few places: search and
+ * the trips wait for a stop.
  */
 export function GoPage({ near, searching, onSearching, active, focusSearch, onPick, onRideTrip, ref }: GoPageProps) {
   const [query, setQuery] = useState('');
@@ -58,6 +63,9 @@ export function GoPage({ near, searching, onSearching, active, focusSearch, onPi
   const [trips, setTrips] = useState<SavedRoute[]>([]);
   // Only this screen changes them, so they're read once.
   const [recent, setRecent] = useState<RecentPlace[]>(loadRecentPlaces);
+  const [editMode, setEditing] = useState(false);
+  const riding = useIsRiding();
+  const editing = editMode && recent.length > 0;
   const token = useRef(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -122,11 +130,31 @@ export function GoPage({ near, searching, onSearching, active, focusSearch, onPi
     onPick(stopFor(place));
   };
 
-  // A long press: Android's browser calls it a context menu.
-  const forget = (event: MouseEvent, place: RecentPlace) => {
+  // Editing, a tap forgets the place; a long press (Android's browser calls it a context
+  // menu) still does too, for those who know it.
+  const forget = (place: RecentPlace) => setRecent(forgetPlace(place));
+  const held = (event: MouseEvent, place: RecentPlace) => {
     event.preventDefault();
-    setRecent(forgetPlace(place));
+    forget(place);
   };
+
+  // Riding: the last places alone. A search left open (its keyboard closed) is there
+  // again at the next stop.
+  if (riding) {
+    const places = recent.slice(0, PLACES_RIDING);
+    return (
+      <Page title="Where to">
+        {places.length > 0 ? (
+          <div className="rc-keys">
+            {places.map((place) => (
+              <Key key={`${place.name}@${place.coordinate.join(',')}`} icon={<RecentIcon />} label={place.name} state={place.subtitle?.split(',')[0]} onClick={() => go(place)} />
+            ))}
+          </div>
+        ) : null}
+        <Locked title="Stop to search" text={places.length > 0 ? 'Your last places stay here, one tap each.' : 'Places you ride to come here, one tap each.'} />
+      </Page>
+    );
+  }
 
   const field = (
     <form className="rc-search-form" onSubmit={(e) => void search(e)}>
@@ -175,12 +203,18 @@ export function GoPage({ near, searching, onSearching, active, focusSearch, onPi
       {!hits && recent.length > 0 ? (
         <>
           <h3 className="rc-section">Again</h3>
-          <div className="rc-keys">
+          <div className="rc-keys" data-editing={editing ? 'true' : undefined}>
             {recent.map((place) => (
-              <div key={`${place.name}@${place.coordinate.join(',')}`} className="rc-key-wrap" onContextMenu={(e) => forget(e, place)}>
-                <Key icon={<RecentIcon />} label={place.name} state={place.subtitle?.split(',')[0]} onClick={() => go(place)} />
+              <div key={`${place.name}@${place.coordinate.join(',')}`} className="rc-key-wrap" onContextMenu={(e) => held(e, place)}>
+                <Key
+                  icon={editing ? <CloseIcon /> : <RecentIcon />}
+                  label={place.name}
+                  state={editing ? 'Tap to forget' : place.subtitle?.split(',')[0]}
+                  onClick={() => (editing ? forget(place) : go(place))}
+                />
               </div>
             ))}
+            <Key icon={editing ? <CheckIcon /> : <EditIcon />} label={editing ? 'Done' : 'Edit'} state={editing ? undefined : 'Forget a place'} onClick={() => setEditing(!editing)} />
           </div>
         </>
       ) : null}
