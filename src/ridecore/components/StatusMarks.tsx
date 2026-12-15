@@ -4,32 +4,25 @@ import { headsetName, type NetworkMark } from '../status';
 import { AirplaneIcon, BatteryLevelIcon, GpsIcon, HeadsetIcon, NoNetworkIcon, SignalIcon, WifiIcon } from './Icons';
 
 /**
- * The phone's state as small marks: an icon, and a word only where it helps. The same
- * marks sit in the dash's corners and, away from the dash, in the top line (`compact`:
- * the icon alone where it says enough).
+ * The phone's state as marks in the top line, as a car's tell-tales: an icon, and a
+ * word only when something's wrong ("No signal", "GPS lost").
  */
-interface MarkProps {
-  compact?: boolean;
-}
-
-
-
-export function NetworkMarkView({ mark, compact }: MarkProps & { mark: NetworkMark }) {
+export function NetworkMarkView({ mark }: { mark: NetworkMark }) {
   const icon =
     mark.kind === 'signal' ? <SignalIcon level={mark.level} /> : mark.kind === 'wifi' ? <WifiIcon /> : mark.kind === 'airplane' ? <AirplaneIcon /> : <NoNetworkIcon />;
   return (
     <span className="rc-mark" data-mark="network" data-warn={mark.warning ? 'true' : undefined} aria-label={mark.label} role="img">
       {icon}
-      {mark.warning && !compact ? <span>{mark.warning}</span> : null}
+      {mark.warning ? <span>{mark.warning}</span> : null}
     </span>
   );
 }
 
-export function GpsMark({ state, compact }: MarkProps & { state: GpsState }) {
+export function GpsMark({ state }: { state: GpsState }) {
   return (
     <span className="rc-mark" data-mark="gps" data-state={state} aria-label={`GPS ${state}`} role="img">
       <GpsIcon />
-      {compact ? null : <span>{state === 'none' ? 'No GPS' : state === 'lost' ? 'GPS lost' : 'GPS'}</span>}
+      {state === 'none' ? <span>No GPS</span> : state === 'lost' ? <span>GPS lost</span> : null}
     </span>
   );
 }
@@ -37,7 +30,7 @@ export function GpsMark({ state, compact }: MarkProps & { state: GpsState }) {
 /** Low, from here: red unless charging. */
 const LOW_BATTERY = 0.15;
 
-export function BatteryMark({ battery }: MarkProps & { battery: Battery }) {
+export function BatteryMark({ battery }: { battery: Battery }) {
   const percent = Math.round(battery.level * 100);
   return (
     <span
@@ -54,13 +47,12 @@ export function BatteryMark({ battery }: MarkProps & { battery: Battery }) {
   );
 }
 
-export function HeadsetMark({ headset, compact }: MarkProps & { headset: Parameters<typeof headsetName>[0] }) {
+export function HeadsetMark({ headset }: { headset: Parameters<typeof headsetName>[0] }) {
   const name = headsetName(headset);
   if (!name) return null;
   return (
     <span className="rc-mark" data-mark="headset" aria-label={`Headset: ${name}`} role="img">
       <HeadsetIcon />
-      {compact ? null : <span>{name}</span>}
     </span>
   );
 }

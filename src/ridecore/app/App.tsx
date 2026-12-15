@@ -24,10 +24,11 @@ import { followMedia, skip, togglePlay, useNowPlaying } from '../media';
 import { followModule, onModuleAction, resetMaxLean, setGpsSpeed, useWheelKmh, type ModuleAction } from '../module';
 import { requestNextFace } from '../faces';
 import { followCutout } from '../cutout';
-import { networkMark, useMediaQuery, usePhoneStatus } from '../status';
+import { networkMark, usePhoneStatus } from '../status';
 import { useWeather } from '../weather';
+import { useScreenTheme } from '../daylight';
+import { useRiding } from '../riding';
 import { MapZone, type ZoneMode } from '../components/MapZone';
-import { StatusCorners } from '../components/StatusCorners';
 import { TurnGlowEdges } from '../components/TurnGlowEdges';
 import { turnGlow } from '../glow';
 import { Page } from '../components/Page';
@@ -111,7 +112,10 @@ export function App() {
   const { nav, fix } = core;
   const media = useNowPlaying();
   const weather = useWeather(fix, shows.weather || shows.topWeather);
-  const landscape = useMediaQuery('(orientation: landscape)');
+  const gpsKmh = speedKmh(fix, core.now);
+  // Moving, the screens keep to what a glance can take (riding.ts); by day, dark on light.
+  const riding = useRiding(gpsKmh, core.now);
+  const screen = useScreenTheme(fix, core.now);
   // Read again now and then while the dash shows, for the signal bars.
   const phoneStatus = usePhoneStatus(page === DASH && row === DASH_ROW);
   // Read as the picked apps or the drawer come into view.
@@ -391,30 +395,23 @@ export function App() {
   }
 
   const dash = mode === 'dash';
-  // The dash in view: the phone's state goes in the room round the dials (the
-  // speedometer's corners in portrait, which need the speedometer; the dash's corners in
-  // landscape). Anywhere else, the top line carries it.
-  const onDash = dash && page === DASH && row === DASH_ROW;
-  const cornersShown = onDash && (shows.speed || landscape);
-  const marks = {
-    network: networkMark(phoneStatus.network),
-    gps: gpsState(fix, core.now),
-    battery,
-    headset: phoneStatus.headset,
-    shows,
-  };
   return (
-    <div className="rc-device" data-status={nav.status} data-mode={dash ? undefined : mode}>
+    <div
+      className="rc-device"
+      data-status={nav.status}
+      data-mode={dash ? undefined : mode}
+      data-theme={screen.theme}
+      data-riding={riding ? 'true' : undefined}
+    >
       {dash ? (
         <StatusLine
           core={core}
           battery={battery}
           shows={shows}
           weather={weather}
-          network={marks.network}
-          headset={marks.headset}
-          gps={marks.gps}
-          cornersShown={cornersShown}
+          network={networkMark(phoneStatus.network)}
+          headset={phoneStatus.headset}
+          gps={gpsState(fix, core.now)}
         />
       ) : null}
 
@@ -449,6 +446,8 @@ export function App() {
               onVoice={changeVoice}
               dash={shows}
               onDash={changeShows}
+              screenMode={screen.mode}
+              onScreenMode={screen.setMode}
             />
           </Page>
 
@@ -461,8 +460,7 @@ export function App() {
             >
               {dash && shows.speed ? (
                 <div className="rc-speed">
-                  <DashSpeed gpsKmh={speedKmh(fix, core.now)} />
-                  <StatusCorners place="speed" {...marks} />
+                  <DashSpeed gpsKmh={gpsKmh} />
                 </div>
               ) : null}
               <MapZone
@@ -495,7 +493,6 @@ export function App() {
               {dash && shows.trip ? (
                 <TripReadout core={core} media={shows.music ? media : null} weather={shows.weather ? weather : null} />
               ) : null}
-              {dash ? <StatusCorners place="cluster" {...marks} /> : null}
               {dash && !shows.speed && !shows.map && !shows.trip ? (
                 <p className="rc-dash-hint">Swipe down to Settings to choose what the dash shows.</p>
               ) : null}

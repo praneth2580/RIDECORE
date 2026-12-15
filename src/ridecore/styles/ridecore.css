@@ -27,6 +27,25 @@
   --rc-lime-dim: #a9c22f;
   --rc-green: #61c04f;
   --rc-red: #ff453a;
+  /* The accent as text and lines (lime itself, on black), and what goes on a lime key. */
+  --rc-ink: var(--rc-lime);
+  --rc-on-lime: #0b0b0c;
+  --rc-warn: #ff7a70;
+  --rc-amber: #ffb020;
+  --rc-dot: #3a3b41;
+  --rc-line: rgba(255, 255, 255, 0.07);
+  /* Behind words over the map. */
+  --rc-scrim: rgba(0, 0, 0, 0.92);
+
+  /* Sizes for a phone on the bars, about 75 cm from the eye (1 px = 1 dp ≈ 0.16 mm).
+     Read while riding: a capital about 4 mm tall (ISO 15008's 20′ at that distance).
+     Labels and units are known by where they sit, so they can be smaller. A gloved
+     target: 20 mm, never under 17.5 mm, 5 mm apart (Kim 2011; Avsar 2015). */
+  --rc-type-ride: 36px;
+  --rc-type-label: 24px;
+  --rc-target: 126px;
+  --rc-target-min: 110px;
+  --rc-target-gap: 32px;
   --rc-radius: 28px;
   --rc-radius-sm: 18px;
   --rc-font: 'Lexend', 'Segoe UI', system-ui, sans-serif;
@@ -39,10 +58,10 @@
 
   /* TrailCompass's tokens, for what its stylesheet still draws: the map's markers,
      place popups and credit. */
-  --tc-bg: #000;
+  --tc-bg: var(--rc-bg);
   --tc-bg-elevated: var(--rc-tile);
-  --tc-panel: rgba(10, 10, 11, 0.92);
-  --tc-panel-solid: #111213;
+  --tc-panel: var(--rc-scrim);
+  --tc-panel-solid: var(--rc-surface);
   --tc-text: var(--rc-text);
   --tc-muted: var(--rc-muted);
   --tc-accent: var(--rc-lime);
@@ -50,13 +69,47 @@
   --tc-accent-soft: rgba(223, 254, 69, 0.13);
   --tc-danger: var(--rc-red);
   --tc-ok: var(--rc-green);
-  --tc-border: rgba(255, 255, 255, 0.07);
+  --tc-border: var(--rc-line);
   --tc-border-strong: rgba(223, 254, 69, 0.42);
   --tc-font-display: var(--rc-font);
   --tc-font-body: var(--rc-font);
   --tc-font-mono: var(--rc-font);
   --tc-radius: 22px;
   --tc-radius-sm: 14px;
+}
+
+/* Day: dark on light, which reads best in sunlight. Lime stays the fill of keys and the
+   turn; as text and lines it darkens to an olive that holds 4.5:1 on the light ground.
+   Switched by daylight.ts (the sun at the rider's position) or the rider's pick. */
+.rc-device[data-theme='day'] {
+  --rc-bg: #eef0e8;
+  --rc-surface: #e3e5dc;
+  --rc-tile: #ffffff;
+  --rc-dial-face: #ffffff;
+  --rc-raised: #d6d8cf;
+  --rc-text: #0b0b0c;
+  --rc-muted: #4a4b50;
+  --rc-copy: #2c2d31;
+  --rc-ink: #4a5c00;
+  --rc-green: #2c7a1d;
+  --rc-red: #d0241a;
+  --rc-warn: #b51e15;
+  --rc-amber: #9a5f00;
+  --rc-dot: #b9bbb2;
+  --rc-line: rgba(0, 0, 0, 0.1);
+  --rc-scrim: rgba(255, 255, 255, 0.94);
+  /* TrailCompass's tokens took :root's values; for what it draws on the map, again. */
+  --tc-bg: var(--rc-bg);
+  --tc-bg-elevated: var(--rc-tile);
+  --tc-panel: var(--rc-scrim);
+  --tc-panel-solid: var(--rc-surface);
+  --tc-text: var(--rc-text);
+  --tc-muted: var(--rc-muted);
+  --tc-accent: var(--rc-ink);
+  --tc-danger: var(--rc-red);
+  --tc-ok: var(--rc-green);
+  --tc-border: var(--rc-line);
+  color-scheme: light;
 }
 
 /* ── The device: the status line over the stack of pages ─── */
@@ -246,7 +299,7 @@
   width: 5px;
   height: 5px;
   border-radius: 999px;
-  background: #3a3b41;
+  background: var(--rc-dot);
   transition: width 200ms ease, height 200ms ease, background 200ms ease;
 }
 
@@ -307,25 +360,26 @@
   }
 }
 
-/* The dash: exactly one screen, the speed, the road and the trip. The road runs from
-   edge to edge, so the speed and the trip keep their own distance from the sides. */
+/* The dash: exactly one screen, read in a glance. Five things at most (BMW's Pure Ride
+   and Ducati's road modes keep to as few): the speed, the next turn over a faint map,
+   one trip figure, the phone's state in the top line, a ride being recorded. */
 .rc-page.rc-page-dash {
-  --rc-edge-left: calc(0.9rem + var(--rc-left));
-  --rc-edge-right: calc(0.9rem + var(--rc-right));
+  --rc-edge-left: calc(1.25rem + var(--rc-left));
+  --rc-edge-right: calc(1.25rem + var(--rc-right));
   display: grid;
   grid-template-rows: minmax(0, 1fr);
   height: 100%;
-  padding: 0.6rem 0 calc(0.9rem + var(--rc-bottom));
+  padding: 0.5rem var(--rc-edge-right) calc(0.9rem + var(--rc-bottom)) var(--rc-edge-left);
 }
 
-/* Portrait: the dial on top, the road across the screen under it, the trip below.
-   Whatever the rider switched off gives its room to the rest (Settings → Dash). */
+/* Portrait: the speed on top, the turn under it, the trip below. Whatever the rider
+   switched off gives its room to the rest (Settings → On the dash). */
 .rc-cluster {
   position: relative;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.8rem;
+  gap: 1.25rem;
 }
 
 .rc-speed {
@@ -333,15 +387,15 @@
   flex: none;
   display: grid;
   place-items: center;
-  padding: 0 var(--rc-edge-right) 0 var(--rc-edge-left);
 }
 
 .rc-speed .rc-dial {
-  --rc-dial: min(66vw, 34dvh);
+  --rc-dial: min(78vw, 38dvh);
 }
 
 .rc-cluster > .rc-zone {
   flex: 1 1 0;
+  min-height: 11rem;
 }
 
 /* No map: the speed takes its room, the next turn (or Where to) under it. */
@@ -356,54 +410,40 @@
 
 .rc-cluster[data-map='off'] > .rc-zone {
   flex: none;
+  min-height: 0;
 }
 
 .rc-cluster[data-map='off'] .rc-speed .rc-dial {
-  --rc-dial: min(84vw, 50dvh);
+  --rc-dial: min(88vw, 50dvh);
 }
 
 /* Everything switched off. */
 .rc-dash-hint {
   margin: auto;
-  max-width: 18rem;
-  padding: 0 var(--rc-edge-right) 0 var(--rc-edge-left);
+  max-width: 22rem;
   color: var(--rc-muted);
+  font-size: var(--rc-type-label);
   text-align: center;
 }
 
-/* Landscape: the speed and the trip either side, like a dashboard's dials, the road
-   across the whole screen behind them. Turns and Where to sit between the dials. */
+/* Landscape: the speed, the turn and the trip side by side, like a cluster's gauges. */
 @media (orientation: landscape) {
   .rc-cluster {
-    --rc-speed-size: min(28vw, calc(100dvh - 5rem));
-    --rc-trip-size: min(22vw, calc(100dvh - 5.5rem));
-    --rc-room-left: calc(var(--rc-edge-left) + var(--rc-speed-size) + 1.2rem);
-    --rc-room-right: calc(var(--rc-edge-right) + var(--rc-trip-size) + 1.2rem);
+    --rc-speed-size: min(36vw, calc(100dvh - 5.6rem - var(--rc-top) - var(--rc-bottom)));
+    --rc-trip-width: min(24vw, 15rem);
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) var(--rc-trip-width);
     grid-template-rows: minmax(0, 1fr);
     align-items: center;
-    column-gap: 1.2rem;
-  }
-
-  /* A dial switched off: its corners' marks keep a little room from the turn. */
-  .rc-cluster[data-speed='off'] {
-    --rc-room-left: calc(var(--rc-edge-left) + 7rem);
-  }
-
-  .rc-cluster[data-trip='off'] {
-    --rc-room-right: calc(var(--rc-edge-right) + 7rem);
+    column-gap: 1.25rem;
   }
 
   .rc-cluster[data-map='off'] {
-    --rc-speed-size: min(36vw, calc(100dvh - 5rem));
-    --rc-trip-size: min(27vw, calc(100dvh - 5.5rem));
+    --rc-speed-size: min(42vw, calc(100dvh - 5.6rem - var(--rc-top) - var(--rc-bottom)));
   }
 
-  .rc-speed {
-    grid-area: 1 / 1;
-    z-index: 1;
-    padding: 0 0 0 var(--rc-edge-left);
+  .rc-cluster[data-trip='off'] {
+    grid-template-columns: auto minmax(0, 1fr);
   }
 
   .rc-speed .rc-dial,
@@ -411,54 +451,63 @@
     --rc-dial: var(--rc-speed-size);
   }
 
-  .rc-cluster > .rc-trip {
-    grid-area: 1 / 3;
-    z-index: 1;
-    margin-right: var(--rc-edge-right);
-  }
-
   .rc-cluster > .rc-zone[data-mode='dash'] {
-    grid-area: 1 / 1 / 2 / 4;
     align-self: stretch;
+    min-height: 0;
   }
 
-  .rc-cluster > .rc-zone[data-map='off'],
-  .rc-dash-hint {
-    grid-area: 1 / 2;
-    align-self: center;
+  .rc-cluster[data-speed='off'] > .rc-zone[data-mode='dash'] {
+    grid-column: 1 / 3;
   }
 }
 
-/* The status line: on every page, like a watch's time. */
+/* The top line: on every screen, like a watch's time. Big enough to read riding: the
+   time, heading and weather on the left; the phone's state on the right, as a car's
+   tell-tales, a word only when something's wrong. */
 .rc-statusline {
+  container-type: inline-size;
   display: flex;
   align-items: center;
-  gap: 0.9rem;
-  min-height: 1.5rem;
-  padding: calc(0.55rem + var(--rc-top)) calc(1.2rem + var(--rc-right)) 0 calc(1.2rem + var(--rc-left));
+  gap: 1.25rem;
+  min-height: 3rem;
+  padding: calc(0.5rem + var(--rc-top)) calc(1.5rem + var(--rc-right)) 0 calc(1.5rem + var(--rc-left));
   color: var(--rc-copy);
-  font-size: 0.8rem;
+  font-size: var(--rc-type-ride);
+  line-height: 1.2;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.rc-statusline-left,
+.rc-statusline-right {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.rc-statusline-left {
+  flex: 1;
 }
 
 .rc-statusline-weather {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: 0.4rem;
 }
 
 .rc-statusline-weather svg {
-  width: 15px;
-  height: 15px;
+  width: 0.9em;
+  height: 0.9em;
 }
 
 .rc-statusline-rain {
   display: inline-flex;
   align-items: center;
   gap: 0.2rem;
-  margin-left: 0.25rem;
-  color: var(--rc-lime);
-  font-weight: 500;
+  margin-left: 0.3rem;
+  color: var(--rc-ink);
+  font-weight: 600;
 }
 
 .rc-statusline-time {
@@ -467,26 +516,23 @@
 }
 
 .rc-statusline-heading {
-  color: var(--rc-lime);
+  color: var(--rc-ink);
   font-weight: 600;
-}
-
-.rc-statusline-gap {
-  flex: 1;
 }
 
 .rc-statusline i {
   display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-right: 0.25rem;
+  width: 0.45em;
+  height: 0.45em;
+  margin-right: 0.35rem;
   border-radius: 50%;
   background: var(--rc-muted);
-  vertical-align: 1px;
+  vertical-align: 0.08em;
 }
 
 .rc-statusline-rec {
   color: var(--rc-red);
+  font-size: var(--rc-type-label);
   font-weight: 600;
 }
 
@@ -504,6 +550,23 @@
   animation: none;
 }
 
+/* A narrow line (portrait): the time and the phone's state; the heading and weather
+   wait for a wider screen. The rain warning stays, as a word would. */
+@container (max-width: 560px) {
+  .rc-statusline-heading,
+  .rc-statusline-weather > :not(.rc-statusline-rain) {
+    display: none;
+  }
+
+  .rc-statusline-weather {
+    font-size: 0;
+  }
+
+  .rc-statusline-rain {
+    font-size: var(--rc-type-label);
+  }
+}
+
 @keyframes rc-blink {
   50% {
     opacity: 0.25;
@@ -512,6 +575,8 @@
 
 /* ── The speedometer ──────────────────────────────────────── */
 
+/* A thick arc over a quiet track, the number filling the ring: about 19 mm tall on a
+   phone in landscape, read without looking for it. */
 .rc-dial {
   --rc-dial: min(64vw, 31dvh);
   position: relative;
@@ -526,36 +591,19 @@
   height: 100%;
 }
 
-.rc-dial-rim {
+.rc-dial-track,
+.rc-dial-arc {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.06);
-  stroke-width: 1;
+  stroke-width: 11;
+  stroke-linecap: round;
 }
 
-.rc-dial-tick {
-  stroke: #3a3b41;
-  stroke-width: 1.4;
-}
-
-.rc-dial-tick-major {
-  stroke: #707177;
-  stroke-width: 2;
-}
-
-.rc-dial-inner {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.05);
-  stroke-width: 1;
+.rc-dial-track {
+  stroke: var(--rc-raised);
 }
 
 .rc-dial-arc {
-  fill: none;
-  stroke: var(--rc-lime);
-  stroke-width: 11;
-}
-
-.rc-dial-notch {
-  fill: #111214;
+  stroke: var(--rc-ink);
 }
 
 .rc-dial-readout {
@@ -568,99 +616,42 @@
 }
 
 .rc-dial-value {
-  font-size: 29cqi;
-  font-weight: 330;
-  line-height: 1;
-  letter-spacing: -0.05em;
+  font-size: 54cqi;
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
 }
 
+/* Three figures still fit inside the ring. */
+.rc-dial[data-wide] .rc-dial-value {
+  font-size: 42cqi;
+}
+
 .rc-dial-unit {
-  margin-top: 2.5cqi;
+  margin-top: 3cqi;
   color: var(--rc-muted);
-  font-size: 6cqi;
-  letter-spacing: 0.04em;
+  font-size: 8cqi;
 }
 
-/* ── The phone's state, round the dials ───────────────────── */
+/* ── The phone's state, in the top line ───────────────────── */
 
-/* A round dial on a square screen leaves its corners empty: the phone's state goes
-   there, as a car's warning lights sit round its gauges. Portrait: the speedometer's
-   corners. Landscape: the dash's, above and below the two dials. Never in a tap's way. */
-.rc-corners {
-  position: absolute;
-  z-index: 2;
-  pointer-events: none;
-}
-
-.rc-corners[data-place='speed'] {
-  inset: 0 var(--rc-edge-right) 0 var(--rc-edge-left);
-}
-
-.rc-corners[data-place='cluster'] {
-  display: none;
-  inset: 0 var(--rc-edge-right) 0 var(--rc-edge-left);
-}
-
-@media (orientation: landscape) {
-  .rc-corners[data-place='speed'] {
-    display: none;
-  }
-
-  .rc-corners[data-place='cluster'] {
-    display: block;
-  }
-}
-
-.rc-corners [data-corner] {
-  position: absolute;
-  display: flex;
-  max-width: 48%;
-}
-
-/* Portrait: beside the speedometer, a corner holds about six letters before the dial's
-   edge; a longer headset name ends in "…". */
-.rc-corners[data-place='speed'] [data-corner] {
-  max-width: 6rem;
-}
-
-.rc-corners [data-corner='tl'] {
-  top: 0.15rem;
-  left: 0;
-}
-
-.rc-corners [data-corner='tr'] {
-  top: 0.15rem;
-  right: 0;
-}
-
-.rc-corners [data-corner='bl'] {
-  bottom: 0.15rem;
-  left: 0;
-}
-
-.rc-corners [data-corner='br'] {
-  bottom: 0.15rem;
-  right: 0;
-}
-
-/* A mark: an icon, and a word where it helps. Quiet grey while all is well; colour only
-   when something needs a look. */
+/* A mark: an icon, and a word where it helps. Quiet while all is well; colour only when
+   something needs a look. Sized with the line it sits in. */
 .rc-mark {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
   min-width: 0;
   color: var(--rc-copy);
-  font-size: 0.82rem;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
 .rc-mark svg {
   flex-shrink: 0;
-  width: 18px;
-  height: 18px;
+  width: 0.95em;
+  height: 0.95em;
 }
 
 .rc-mark > span {
@@ -669,7 +660,7 @@
 }
 
 .rc-mark[data-warn] {
-  color: #ff7a70;
+  color: var(--rc-warn);
 }
 
 .rc-mark[data-mark='gps'][data-state='ok'] svg {
@@ -677,11 +668,11 @@
 }
 
 .rc-mark[data-mark='gps'][data-state='weak'] {
-  color: var(--rc-lime);
+  color: var(--rc-amber);
 }
 
 .rc-mark[data-mark='gps'][data-state='lost'] {
-  color: #ff7a70;
+  color: var(--rc-warn);
 }
 
 .rc-mark[data-mark='gps'][data-state='none'] {
@@ -689,22 +680,11 @@
 }
 
 .rc-mark[data-mark='battery'][data-charging] svg {
-  color: var(--rc-lime);
+  color: var(--rc-ink);
 }
 
 .rc-mark[data-mark='headset'] svg {
-  color: var(--rc-lime);
-}
-
-/* In the top line, away from the dash: smaller, tighter. */
-.rc-statusline .rc-mark {
-  gap: 0.2rem;
-  font-size: inherit;
-}
-
-.rc-statusline .rc-mark svg {
-  width: 16px;
-  height: 16px;
+  color: var(--rc-ink);
 }
 
 /* ── The map, with the next turn over it ──────────────────── */
@@ -723,53 +703,151 @@
   display: none;
 }
 
-/* On the dash the map is a display: swipes pass through it to the pages, a tap opens it.
-   No box: the road runs edge to edge and fades into the black, like the road on a
-   dashboard. Only the map fades: the turn, Where to and the map's credit stay sharp. */
+/* On the dash the map is a card between the speed and the trip: a display that always
+   follows the rider and zooms with speed; swipes pass through it, a tap opens it. With
+   a trip under way the turn comes first and the map fades behind it. */
 .rc-zone[data-mode='dash'] {
-  --rc-fade-x: 9%;
-  --rc-fade-y: 16%;
-  /* Everything on the map, the credit too, stays under the dials. */
   z-index: 0;
-  border-radius: 0;
-  background: none;
   cursor: pointer;
 }
 
-.rc-zone[data-mode='dash'] .tc-map-container .maplibregl-canvas-container {
-  position: absolute;
-  inset: 0;
-  -webkit-mask-image:
-    linear-gradient(to bottom, transparent, #000 var(--rc-fade-y), #000 calc(100% - var(--rc-fade-y)), transparent),
-    linear-gradient(to right, transparent, #000 var(--rc-fade-x), #000 calc(100% - var(--rc-fade-x)), transparent);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to bottom, transparent, #000 var(--rc-fade-y), #000 calc(100% - var(--rc-fade-y)), transparent),
-    linear-gradient(to right, transparent, #000 var(--rc-fade-x), #000 calc(100% - var(--rc-fade-x)), transparent);
-  mask-composite: intersect;
+.rc-zone[data-mode='dash'] .tc-map-container {
+  pointer-events: none;
+  transition: opacity 400ms ease;
 }
 
-.rc-zone[data-mode='dash'] :is(.rc-zone-head, .rc-zone-foot) {
-  left: var(--rc-edge-left);
-  right: var(--rc-edge-right);
+.rc-device:is([data-status='navigating'], [data-status='rerouting'], [data-status='paused'], [data-status='arrived'])
+  .rc-zone[data-mode='dash'] .tc-map-container {
+  opacity: 0.35;
 }
 
-/* Landscape: the dials cover the sides, so the road fades out under them. */
-@media (orientation: landscape) {
+/* By day the turn's card is lime, the faint map tinted by it, the arrow and words black. */
+.rc-device[data-theme='day']:is([data-status='navigating'], [data-status='rerouting'], [data-status='paused'], [data-status='arrived'])
   .rc-zone[data-mode='dash'] {
-    --rc-fade-x: 24%;
-    --rc-fade-y: 12%;
+  background: var(--rc-lime);
+}
+
+.rc-device[data-theme='day']:is([data-status='navigating'], [data-status='rerouting'], [data-status='paused'], [data-status='arrived'])
+  .rc-zone[data-mode='dash'] .tc-map-container {
+  opacity: 0.18;
+}
+
+/* The turn fills the card: the arrow at the top, the distance and the road under it. */
+.rc-zone[data-mode='dash'] .rc-zone-head {
+  inset: 0;
+  padding: 1.25rem 1.4rem;
+}
+
+.rc-zone[data-mode='dash'] .rc-banner {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  height: 100%;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.rc-zone[data-mode='dash'] .rc-banner .rc-glyph {
+  width: 6.5rem;
+  height: 6.5rem;
+}
+
+.rc-zone[data-mode='dash'] .rc-glyph-line {
+  stroke: var(--rc-ink);
+  stroke-width: 5;
+}
+
+.rc-zone[data-mode='dash'] .rc-glyph-fill {
+  fill: var(--rc-ink);
+}
+
+.rc-zone[data-mode='dash'] .rc-glyph-hole {
+  fill: var(--rc-surface);
+}
+
+.rc-device[data-theme='day'] .rc-zone[data-mode='dash'] .rc-glyph-line {
+  stroke: var(--rc-on-lime);
+}
+
+.rc-device[data-theme='day'] .rc-zone[data-mode='dash'] .rc-glyph-fill {
+  fill: var(--rc-on-lime);
+}
+
+.rc-device[data-theme='day'] .rc-zone[data-mode='dash'] .rc-glyph-hole {
+  fill: var(--rc-lime);
+}
+
+.rc-zone[data-mode='dash'] .rc-banner-copy {
+  width: 100%;
+}
+
+.rc-zone[data-mode='dash'] .rc-banner-title {
+  font-size: 4.5rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.rc-zone[data-mode='dash'] .rc-banner-text {
+  margin-top: 0.3rem;
+  color: var(--rc-copy);
+  font-size: var(--rc-type-ride);
+}
+
+.rc-zone[data-mode='dash'] .rc-sign {
+  min-height: 3rem;
+  padding: 0.3rem 1rem 0.3rem 0.7rem;
+  font-size: var(--rc-type-label);
+}
+
+/* Where to, with no trip: one big lime key along the card's foot. */
+.rc-zone[data-mode='dash'] .rc-zone-foot {
+  left: 1rem;
+  right: 1rem;
+  bottom: 1rem;
+}
+
+.rc-zone[data-mode='dash'] .rc-whereto {
+  justify-content: center;
+  width: 100%;
+  min-height: var(--rc-target-min);
+  font-size: 2rem;
+}
+
+.rc-zone[data-mode='dash'] .rc-whereto svg {
+  width: 2.2rem;
+  height: 2.2rem;
+}
+
+@media (orientation: landscape) {
+  .rc-zone[data-mode='dash'] .rc-banner-title {
+    font-size: clamp(2.6rem, 7.5vw, 4.5rem);
   }
 
-  .rc-zone[data-mode='dash'] :is(.rc-zone-head, .rc-zone-foot) {
-    left: var(--rc-room-left);
-    right: var(--rc-room-right);
+  .rc-zone[data-mode='dash'] .rc-whereto {
+    gap: 0.4rem;
+    padding: 0 1rem;
+    font-size: clamp(1.4rem, 3.4vw, 2rem);
   }
 
-  /* The map's credit, between the dials where it can be read. */
-  .rc-zone[data-mode='dash'] .tc-map-container .maplibregl-ctrl-bottom-right {
-    right: var(--rc-room-right);
+  .rc-zone[data-mode='dash'] .rc-whereto svg {
+    width: 1.6rem;
+    height: 1.6rem;
   }
+}
+
+/* By day the map turns light too: the dark map, its lightness turned over and its hues
+   kept (green roads stay green). One filter, so no second map style to keep. */
+.rc-device[data-theme='day'] .tc-map-container .maplibregl-canvas {
+  filter: invert(1) hue-rotate(180deg) contrast(0.92) brightness(1.04);
+}
+
+/* TrailCompass draws the map's credit on a dark band; by day, a light one. */
+.rc-device[data-theme='day'] .tc-map-container .maplibregl-ctrl-attrib {
+  background: rgba(255, 255, 255, 0.85) !important;
 }
 
 /* The map switched off: kept, hidden, so it opens at once from the turn; the turn or
@@ -825,7 +903,7 @@
   padding: 0.7rem 1.1rem;
   border: none;
   border-radius: 24px;
-  background: rgba(0, 0, 0, 0.92);
+  background: var(--rc-scrim);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
   color: var(--rc-text);
   font: inherit;
@@ -891,7 +969,7 @@ button.rc-banner {
 }
 
 .rc-glyph-hole {
-  fill: #000;
+  fill: var(--rc-bg);
 }
 
 /* Under the turn: which road at a flyover or underpass, and a signal coming up. */
@@ -926,7 +1004,7 @@ button.rc-banner {
 
 /* The flyover's sign says which road to be on: lime, as the route's road in it. */
 .rc-sign[data-kind='structure'] {
-  color: var(--rc-lime);
+  color: var(--rc-ink);
 }
 
 /* Side view of the fork: the route's road bold lime, the other faint and dashed. */
@@ -937,7 +1015,7 @@ button.rc-banner {
 }
 
 .rc-structure-route {
-  stroke: var(--rc-lime);
+  stroke: var(--rc-ink);
   stroke-width: 3.6;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -973,7 +1051,7 @@ button.rc-banner {
 }
 
 .rc-signal-amber {
-  fill: #ffb020;
+  fill: var(--rc-amber);
 }
 
 .rc-signal-green {
@@ -987,7 +1065,7 @@ button.rc-banner {
   padding: 0.45rem 0.85rem;
   border: none;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.88);
+  background: var(--rc-scrim);
   color: var(--rc-text);
   font: inherit;
   font-size: 0.85rem;
@@ -1021,7 +1099,7 @@ button.rc-banner {
   border: none;
   border-radius: 999px;
   background: var(--rc-lime);
-  color: #000;
+  color: var(--rc-on-lime);
   font: inherit;
   font-size: 1.05rem;
   font-weight: 600;
@@ -1040,8 +1118,8 @@ button.rc-banner {
   height: 52px;
   border: none;
   border-radius: 50%;
-  background: rgba(30, 31, 33, 0.94);
-  color: var(--rc-lime);
+  background: var(--rc-raised);
+  color: var(--rc-ink);
   cursor: pointer;
 }
 
@@ -1109,7 +1187,7 @@ button.rc-banner {
   min-height: 0;
   padding: 1rem;
   border-radius: var(--rc-radius);
-  background: rgba(0, 0, 0, 0.94);
+  background: var(--rc-scrim);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
 }
 
@@ -1168,7 +1246,7 @@ button.rc-banner {
 }
 
 .rc-plan-text[data-tone='error'] {
-  color: #ff7a70;
+  color: var(--rc-warn);
 }
 
 /* The routes, Start, then the options: scrolls when they don't all fit. */
@@ -1255,7 +1333,7 @@ button.rc-banner {
 }
 
 .rc-route[aria-checked='true'] {
-  border-color: var(--rc-lime);
+  border-color: var(--rc-ink);
 }
 
 .rc-route i {
@@ -1315,7 +1393,7 @@ button.rc-banner {
 
 .rc-seg button[aria-checked='true'] {
   background: var(--rc-lime);
-  color: #000;
+  color: var(--rc-on-lime);
 }
 
 .rc-plan .rc-settings {
@@ -1349,9 +1427,23 @@ button.rc-banner {
   }
 }
 
-/* ── The trip: a line in portrait, a dial in landscape ────── */
+/* ── The trip: beside the turn in landscape, under it in portrait ── */
 
-/* More than one face: a tap steps to the next, with a moment's dim to show it took. */
+/* One face at a time, tapped through: a word for what it is, a big figure, a second
+   one under it. The figures are read riding; the word is known by its place. */
+.rc-trip {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'label label'
+    'value detail'
+    'scale scale'
+    'dots dots';
+  align-items: baseline;
+  column-gap: 1.25rem;
+  min-width: 0;
+}
+
 .rc-trip[data-steps] {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -1362,140 +1454,134 @@ button.rc-banner {
   opacity: 0.75;
 }
 
-/* Which face, of how many: the pagers' dots, small. */
-.rc-trip-dots {
-  grid-area: dots;
-  display: flex;
-  justify-content: center;
-  gap: 5px;
-  margin: 0.5rem 0 0;
-  padding: 0;
-  list-style: none;
+.rc-trip-label {
+  grid-area: label;
+  overflow: hidden;
+  color: var(--rc-muted);
+  font-size: var(--rc-type-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.rc-trip-dots li {
-  width: 5px;
-  height: 5px;
-  border-radius: 999px;
-  background: #3a3b41;
-  transition: width 200ms ease, background 200ms ease;
-}
-
-.rc-trip-dots li[data-on] {
-  width: 14px;
-  background: var(--rc-lime);
+.rc-trip-label[data-tone='error'] {
+  color: var(--rc-warn);
 }
 
 .rc-trip-icon {
   display: inline-grid;
   place-items: center;
-  margin-right: 0.35rem;
-  vertical-align: -0.2em;
-  color: var(--rc-lime);
+  margin-right: 0.4rem;
+  vertical-align: -0.15em;
+  color: var(--rc-ink);
 }
 
 .rc-trip-icon svg {
-  width: 16px;
-  height: 16px;
-}
-
-.rc-trip {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas:
-    'value label detail'
-    'scale scale scale'
-    'dots dots dots';
-  align-items: baseline;
-  column-gap: 0.9rem;
-  padding: 0 calc(var(--rc-edge-right) + 0.5rem) 0 calc(var(--rc-edge-left) + 0.5rem);
+  width: 1em;
+  height: 1em;
 }
 
 .rc-trip-value {
   grid-area: value;
-  font-size: 2rem;
-  font-weight: 400;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-}
-
-.rc-trip-label {
-  grid-area: label;
   overflow: hidden;
-  color: var(--rc-muted);
-  font-size: 0.9rem;
+  font-size: 3.5rem;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .rc-trip-detail {
   grid-area: detail;
+  overflow: hidden;
   color: var(--rc-copy);
-  font-size: 1.2rem;
+  font-size: 2.5rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
-/* A tuner's scale: dim ticks, a lime line where the rider is along the trip. */
+/* How far along the trip: a thick line, lime to where the rider is. */
 .rc-trip-scale {
   grid-area: scale;
   position: relative;
-  height: 20px;
-  margin-top: 0.45rem;
-  background: repeating-linear-gradient(to right, #34353a 0 2px, transparent 2px 12px) left center / 100% 12px no-repeat;
+  height: 8px;
+  margin-top: 0.8rem;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--rc-raised);
 }
 
 .rc-trip-scale i {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: calc(var(--p) * 100%);
-  width: 3px;
-  border-radius: 2px;
-  background: var(--rc-lime);
+  left: 0;
+  width: calc(var(--p) * 100%);
+  background: var(--rc-ink);
 }
 
-/* The lean, drawn: a level line, and the bike's line in lime tilted that far across it. */
+/* Which face, of how many. */
+.rc-trip-dots {
+  grid-area: dots;
+  display: flex;
+  gap: 8px;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rc-trip-dots li {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--rc-dot);
+  transition: width 200ms ease, background 200ms ease;
+}
+
+.rc-trip-dots li[data-on] {
+  width: 24px;
+  background: var(--rc-ink);
+}
+
+/* The lean, drawn: a level line, and the bike's line tilted that far across it. */
 .rc-trip[data-kind='lean'] {
-  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-columns: auto auto minmax(0, 1fr);
   grid-template-areas:
-    'tilt value label detail'
-    'dots dots dots dots';
+    'label label label'
+    'tilt value detail'
+    'dots dots dots';
   align-items: center;
 }
 
 .rc-trip-tilt {
   grid-area: tilt;
   position: relative;
-  flex-shrink: 0;
-  width: 2.4rem;
-  height: 2.4rem;
-  background: linear-gradient(transparent calc(50% - 1px), #3a3b41 calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px));
+  width: 3.5rem;
+  height: 3.5rem;
+  background: linear-gradient(transparent calc(50% - 1.5px), var(--rc-dot) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px));
 }
 
 .rc-trip-tilt i {
   position: absolute;
-  top: 8%;
-  bottom: 8%;
-  left: calc(50% - 1.5px);
-  width: 3px;
-  border-radius: 2px;
-  background: var(--rc-lime);
+  top: 6%;
+  bottom: 6%;
+  left: calc(50% - 2.5px);
+  width: 5px;
+  border-radius: 3px;
+  background: var(--rc-ink);
   transform: rotate(var(--tilt));
   transition: transform 100ms linear;
 }
 
 .rc-trip[data-kind='lean'] .rc-trip-detail {
-  font-size: 0.95rem;
+  font-size: var(--rc-type-label);
 }
 
-/* A narrow phone: the tilted line says it's the lean; the word gives the most its room. */
-@media (orientation: portrait) and (max-width: 380px) {
-  .rc-trip[data-kind='lean'] .rc-trip-label {
-    visibility: hidden;
-  }
-}
-
-/* Music, in portrait: the cover, who and what, and a car stereo's three keys. */
+/* What plays: the cover, the song, one big key to play or pause. Skipping is the
+   Music screen's, or the handlebar's, so the dash keeps to one target here. */
 .rc-trip[data-kind='music'] {
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas:
@@ -1503,19 +1589,19 @@ button.rc-banner {
     'art value keys'
     'dots dots dots';
   align-items: center;
-  column-gap: 0.75rem;
+  column-gap: 1rem;
 }
 
 .rc-trip-art {
   grid-area: art;
   display: grid;
   place-items: center;
-  width: 3rem;
-  height: 3rem;
+  width: 4.5rem;
+  height: 4.5rem;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: 18px;
   background: var(--rc-tile);
-  color: var(--rc-lime);
+  color: var(--rc-ink);
 }
 
 .rc-trip-art img {
@@ -1525,90 +1611,70 @@ button.rc-banner {
 }
 
 .rc-trip-art svg {
-  width: 22px;
-  height: 22px;
+  width: 2rem;
+  height: 2rem;
 }
 
 .rc-trip[data-kind='music'] .rc-trip-label {
   align-self: end;
-  font-size: 0.82rem;
-}
-
-.rc-trip-label[data-tone='error'] {
-  color: #ff7a70;
 }
 
 .rc-trip[data-kind='music'] .rc-trip-value {
   align-self: start;
-  overflow: hidden;
-  font-size: 1.25rem;
+  font-size: 2rem;
   letter-spacing: -0.01em;
-  line-height: 1.25;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.2;
 }
 
 .rc-trip-keys {
   grid-area: keys;
   display: flex;
-  align-items: center;
-  gap: 0.3rem;
 }
 
-.rc-trip-skip,
+.rc-trip-skip {
+  display: none;
+}
+
 .rc-trip-play {
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  width: 2.6rem;
-  height: 2.6rem;
+  width: var(--rc-target-min);
+  height: var(--rc-target-min);
   padding: 0;
   border: none;
   border-radius: 50%;
-  background: var(--rc-tile);
-  color: var(--rc-text);
+  background: var(--rc-lime);
+  color: var(--rc-on-lime);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: transform 80ms ease;
 }
 
-.rc-trip-play {
-  width: 3.2rem;
-  height: 3.2rem;
-  background: var(--rc-lime);
-  color: #000;
-}
-
-.rc-trip-skip:active,
 .rc-trip-play:active {
-  transform: scale(0.92);
-}
-
-.rc-trip-skip svg {
-  width: 20px;
-  height: 20px;
+  transform: scale(0.94);
 }
 
 .rc-trip-play svg {
-  width: 24px;
-  height: 24px;
+  width: 2.75rem;
+  height: 2.75rem;
 }
 
 /* Playing: three bars rising and falling, in lime, where the note icon was. */
 .rc-eq {
   display: inline-flex;
   align-items: flex-end;
-  gap: 2px;
-  height: 12px;
-  margin-right: 0.4rem;
+  gap: 3px;
+  height: 0.8em;
+  margin-right: 0.5rem;
   vertical-align: -0.05em;
 }
 
 .rc-eq i {
-  width: 3px;
+  width: 4px;
   height: 100%;
   border-radius: 1px;
-  background: var(--rc-lime);
+  background: var(--rc-ink);
   transform-origin: bottom;
   animation: rc-eq 900ms ease-in-out infinite;
 }
@@ -1638,154 +1704,64 @@ button.rc-banner {
   }
 }
 
-/* A narrow phone: the back key gives the song's name its room. */
-@media (orientation: portrait) and (max-width: 380px) {
-  .rc-trip-skip[data-dir='previous'] {
-    display: none;
-  }
-}
-
+/* Landscape: a column beside the turn, its figures stacked. */
 @media (orientation: landscape) {
   .rc-trip {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    width: var(--rc-trip-size);
-    aspect-ratio: 1;
-    padding: 1.3rem;
-    border-radius: 50%;
-    background: var(--rc-dial-face);
-    text-align: center;
-  }
-
-  .rc-trip-label {
-    max-width: 100%;
-    font-size: 0.85rem;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'label'
+      'value'
+      'detail'
+      'scale'
+      'dots';
+    align-content: center;
+    align-self: stretch;
+    row-gap: 0.15rem;
   }
 
   .rc-trip-value {
-    margin: 0.15rem 0;
-    font-size: clamp(1.6rem, 4.2vw, 2.6rem);
-    line-height: 1.05;
+    font-size: clamp(2.6rem, 6.6vw, 3.5rem);
   }
 
   .rc-trip-detail {
-    font-size: 1rem;
+    font-size: clamp(2rem, 4.8vw, 2.5rem);
   }
 
-  .rc-trip-scale {
-    width: 70%;
-    margin-top: 0.7rem;
+  .rc-trip[data-kind='lean'] {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'label label'
+      'tilt value'
+      'detail detail'
+      'dots dots';
   }
 
-  /* Music in the right dial, as the dash video has the radio there: a song's cover is
-     the dial's face, darkened under the words; the keys along the bottom. Sized by the
-     dial, which is smaller on a small phone. */
   .rc-trip[data-kind='music'] {
-    position: relative;
-    container-type: inline-size;
-    overflow: hidden;
-    padding: 0.9rem;
-  }
-
-  .rc-trip[data-kind='music'] > :not(.rc-trip-art) {
-    position: relative;
-    z-index: 1;
-  }
-
-  .rc-trip-art {
-    display: none;
-  }
-
-  .rc-trip-art[data-cover] {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    display: block;
-    width: auto;
-    height: auto;
-    border-radius: 50%;
-  }
-
-  .rc-trip-art[data-cover]::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.78) 72%);
-  }
-
-  .rc-trip[data-kind='music'] .rc-trip-label {
-    align-self: auto;
-    font-size: 0.78rem;
-  }
-
-  .rc-trip[data-kind='music'] .rc-trip-art[data-cover] ~ .rc-trip-label {
-    color: var(--rc-copy);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'art'
+      'label'
+      'value'
+      'keys'
+      'dots';
+    justify-items: start;
+    row-gap: 0.5rem;
   }
 
   .rc-trip[data-kind='music'] .rc-trip-value {
     display: -webkit-box;
     max-width: 100%;
-    margin: 0.2rem 0 0.55rem;
-    font-size: clamp(1rem, 11cqw, 1.4rem);
-    line-height: 1.15;
+    font-size: 1.75rem;
     white-space: normal;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
   }
 
-  .rc-trip-keys {
-    gap: 0.25rem;
-  }
-
-  /* Big enough for a glove even in a small dial: play and next first. */
-  .rc-trip-keys {
-    gap: 0.4rem;
-  }
-
-  .rc-trip-skip {
-    width: clamp(2.3rem, 22cqw, 2.9rem);
-    height: clamp(2.3rem, 22cqw, 2.9rem);
-    background: rgba(38, 39, 41, 0.85);
-  }
-
-  .rc-trip-play {
-    width: clamp(2.7rem, 28cqw, 3.5rem);
-    height: clamp(2.7rem, 28cqw, 3.5rem);
-  }
-
-  .rc-trip-dots {
-    margin-top: 0.45rem;
-  }
-
-  /* Most phones' dials: play and next. Back is a swipe away, on the Music screen. */
-  @container (max-width: 175px) {
-    .rc-trip-skip[data-dir='previous'] {
+  /* Short phones: the song and the key, the cover gives them its room. */
+  @media (max-height: 420px) {
+    .rc-trip[data-kind='music'] .rc-trip-art {
       display: none;
     }
-  }
-
-  /* A small phone's dial: the song's name and the keys. */
-  @container (max-width: 130px) {
-    .rc-trip[data-kind='music'] .rc-trip-label {
-      display: none;
-    }
-
-    .rc-trip[data-kind='music'] .rc-trip-value {
-      margin-top: 0;
-    }
-  }
-}
-
-/* Narrow phones (360px): the status line still fits. */
-@media (max-width: 380px) {
-  .rc-statusline {
-    gap: 0.6rem;
-  }
-
-  .rc-statusline-date {
-    display: none;
   }
 }
 
@@ -1824,8 +1800,8 @@ button.rc-banner {
 }
 
 .rc-search:focus-within {
-  border-color: var(--rc-lime);
-  color: var(--rc-lime);
+  border-color: var(--rc-ink);
+  color: var(--rc-ink);
 }
 
 .rc-search input {
@@ -1859,7 +1835,7 @@ button.rc-banner {
 }
 
 .rc-note[data-tone='error'] {
-  color: #ff7a70;
+  color: var(--rc-warn);
 }
 
 .rc-section {
@@ -1941,7 +1917,7 @@ button.rc-banner {
   width: 56px;
   height: 56px;
   border-radius: 14px;
-  background: #0a0a0b;
+  background: var(--rc-surface);
 }
 
 .rc-thumb polyline {
@@ -1952,7 +1928,7 @@ button.rc-banner {
 }
 
 .rc-thumb-start {
-  fill: #0a0a0b;
+  fill: var(--rc-surface);
   stroke: var(--rc-text);
   stroke-width: 1.5;
 }
@@ -2031,7 +2007,7 @@ button.rc-banner {
 
 .rc-key[data-on] .rc-key-icon {
   background: var(--rc-lime);
-  color: #000;
+  color: var(--rc-on-lime);
 }
 
 .rc-key-text {
@@ -2069,7 +2045,7 @@ button.rc-banner {
 }
 
 .rc-key[data-on] .rc-key-text small {
-  color: var(--rc-lime);
+  color: var(--rc-ink);
 }
 
 /* A key with a few values: rising bars, lit up to the one set. */
@@ -2260,7 +2236,7 @@ button.rc-banner {
   margin-bottom: 0.6rem;
   border-radius: 50%;
   background: var(--rc-tile);
-  color: var(--rc-lime);
+  color: var(--rc-ink);
 }
 
 .rc-empty-icon svg {
@@ -2345,7 +2321,7 @@ button.rc-banner {
 }
 
 .rc-toggle[aria-checked='true'] i::after {
-  background: #000;
+  background: var(--rc-on-lime);
   transform: translateX(20px);
 }
 
@@ -2359,7 +2335,7 @@ button.rc-banner {
   border: none;
   border-radius: 999px;
   background: var(--rc-lime);
-  color: #000;
+  color: var(--rc-on-lime);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -2405,7 +2381,7 @@ button.rc-banner {
   padding: 0;
   border: 10px solid var(--rc-ring);
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 30%, #202124, #111214 70%);
+  background: var(--rc-tile);
   color: var(--rc-text);
   font: inherit;
   cursor: pointer;
@@ -2624,7 +2600,7 @@ button.rc-banner {
   overflow: hidden;
   border-radius: 20px;
   background: var(--rc-tile);
-  color: var(--rc-lime);
+  color: var(--rc-ink);
 }
 
 .rc-player-art svg {
@@ -2674,7 +2650,7 @@ button.rc-banner {
 }
 
 .rc-player-text small[data-tone='error'] {
-  color: #ff7a70;
+  color: var(--rc-warn);
 }
 
 /* Back, play, next: round, big, the middle one biggest and lit. */
@@ -2708,7 +2684,7 @@ button.rc-banner {
   width: 5.4rem;
   height: 5.4rem;
   background: var(--rc-lime);
-  color: #000;
+  color: var(--rc-on-lime);
 }
 
 .rc-transport .rc-transport-play svg {
@@ -2751,7 +2727,7 @@ button.rc-banner {
 }
 
 .rc-station[data-on] .rc-row-text b {
-  color: var(--rc-lime);
+  color: var(--rc-ink);
 }
 
 .rc-station-logo {
@@ -2781,7 +2757,7 @@ button.rc-banner {
 }
 
 .rc-star[aria-pressed='true'] {
-  color: var(--rc-lime);
+  color: var(--rc-ink);
 }
 
 .rc-music-radio .rc-section:first-child {
@@ -2915,7 +2891,7 @@ button.rc-banner {
   place-items: center;
   border-radius: 18px;
   background: var(--rc-raised);
-  color: var(--rc-lime);
+  color: var(--rc-ink);
   font-size: 1.5rem;
   font-style: normal;
   font-weight: 500;
@@ -2931,7 +2907,7 @@ button.rc-banner {
 
 /* In the drawer, the apps on the Apps screen: a lime dot and their name lit. */
 .rc-app[data-picked] span {
-  color: var(--rc-lime);
+  color: var(--rc-ink);
 }
 
 .rc-app[data-picked] span::before {
@@ -2954,7 +2930,7 @@ button.rc-banner {
 }
 
 .rc-apps-count b {
-  color: var(--rc-lime);
+  color: var(--rc-ink);
   font-weight: 500;
 }
 
@@ -3022,7 +2998,7 @@ button.rc-banner {
   place-items: center;
   border-radius: 20px;
   background: var(--rc-raised);
-  color: var(--rc-lime);
+  color: var(--rc-ink);
   font-size: 1.6rem;
   font-style: normal;
   font-weight: 500;
@@ -3114,7 +3090,7 @@ button.rc-banner {
 
 .rc-tripview-arrived {
   margin: 0;
-  color: var(--rc-lime);
+  color: var(--rc-ink);
   font-size: 2.6rem;
   font-weight: 400;
   letter-spacing: -0.03em;
@@ -3171,12 +3147,12 @@ button.rc-banner {
 .rc-action[data-on] span,
 .rc-action[data-tone='go'] span {
   background: var(--rc-lime);
-  color: #000;
+  color: var(--rc-on-lime);
 }
 
 .rc-action[data-tone='end'] span {
   background: rgba(255, 69, 58, 0.16);
-  color: #ff7a70;
+  color: var(--rc-warn);
 }
 
 .rc-action[data-tone='end'][data-confirm] span {
@@ -3185,7 +3161,7 @@ button.rc-banner {
 }
 
 .rc-action[data-tone='end'][data-confirm] b {
-  color: #ff7a70;
+  color: var(--rc-warn);
 }
 
 .rc-turns {
@@ -3269,7 +3245,7 @@ button.rc-banner {
 }
 
 .rc-layout-choice button[aria-checked='true'] {
-  border-color: var(--rc-lime);
+  border-color: var(--rc-ink);
 }
 
 .rc-layout-choice b {
@@ -3299,7 +3275,7 @@ button.rc-banner {
 
 .rc-layout-arc {
   fill: none;
-  stroke: var(--rc-lime);
+  stroke: var(--rc-ink);
   stroke-width: 5;
 }
 
@@ -3309,7 +3285,7 @@ button.rc-banner {
 
 .rc-layout-route {
   fill: none;
-  stroke: var(--rc-lime);
+  stroke: var(--rc-ink);
   stroke-width: 3.5;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -3335,7 +3311,7 @@ button.rc-banner {
 
 .rc-head-brand {
   margin: 0;
-  color: var(--rc-lime);
+  color: var(--rc-ink);
   font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.18em;
@@ -3376,7 +3352,7 @@ button.rc-banner {
 }
 
 .rc-choose-options button:active {
-  border-color: var(--rc-lime);
+  border-color: var(--rc-ink);
 }
 
 .rc-choose-options .rc-layout-pic {
@@ -3520,7 +3496,7 @@ button.rc-banner {
 
 .rc-chip[aria-pressed='true'] {
   background: var(--rc-lime);
-  color: #000;
+  color: var(--rc-on-lime);
   font-weight: 500;
 }
 
@@ -3548,7 +3524,7 @@ button.rc-banner {
 }
 
 .rc-note[data-tone='error'] {
-  color: #ff7a70;
+  color: var(--rc-warn);
 }
 
 /* The wiring, drawn for the board: wires coloured by what they carry. */
@@ -3601,12 +3577,12 @@ button.rc-banner {
 
 .rc-wiring-contact {
   fill: var(--rc-bg);
-  stroke: var(--rc-lime);
+  stroke: var(--rc-ink);
   stroke-width: 1.6;
 }
 
 .rc-wiring-lever {
-  stroke: var(--rc-lime);
+  stroke: var(--rc-ink);
   stroke-width: 2;
   stroke-linecap: round;
 }
@@ -3646,7 +3622,7 @@ button.rc-banner {
 
 .rc-wire[data-kind='wheel'],
 .rc-wiring-key [data-kind='wheel'] {
-  --wire: #ffb020;
+  --wire: var(--rc-amber);
 }
 
 .rc-wire[data-kind='usb'] {

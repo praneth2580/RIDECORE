@@ -70,11 +70,11 @@ function readout(face: Exclude<Face, 'music'>, { nav, ride, now }: RideCoreState
 }
 
 /**
- * The dash's right dial in landscape, a line under the road in portrait (ridecore.css):
- * one face at a time, the trip, the ride, what plays, the lean, the weather or the time
- * (faces.ts).
- * A tap steps to the next, its dots showing which; on the music face, its keys play,
- * pause and skip instead.
+ * The dash's trip: a column beside the turn in landscape, under it in portrait
+ * (ridecore.css). One face at a time, the trip, the ride, what plays, the lean, the
+ * weather or the time (faces.ts). A tap steps to the next, its dots showing which; on
+ * the music face, its one big key plays or pauses instead (skipping is the Music
+ * screen's and the handlebar's).
  */
 export function TripReadout({ core, media, weather }: TripReadoutProps) {
   const { nav, ride } = core;

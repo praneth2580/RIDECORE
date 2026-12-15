@@ -59,37 +59,37 @@ as on Android. Left and right, from the dash:
    and skip. Then radio: favourite stations as keys (star a station; hold its key to
    unstar it), then the country's most played stations. One plays at a time: starting the
    radio pauses the phone's music and the other way round (`src/ridecore/media.ts`).
-1. The dash: the speed dial, the live map with the next turn over it, and the trip.
-   No buttons but "Where to?" when idle. The map has no box: it runs the full width of
-   the screen and fades into the black at its edges (in landscape it runs behind the two
-   dials, fading out under them). It's a display that always follows the rider and zooms
-   with speed; swipes go through it, and a tap gives it the whole screen to look around
-   (one close chip). "Arrived" is tapped to finish. Under the turn, while on the route
-   (not while a new one is found): at a flyover or underpass, a lime side view of the
-   fork with which road to be on ("Take flyover", "Go below flyover", `structureSign`),
-   and a traffic light within 400 m ("Signal in 180 m", "Signal at the turn",
+1. The dash, read in a glance (sizes from driver-distraction and legibility research;
+   the rules are in "Riding dashboard rules" below): the speed in a thick ring, the
+   next turn over a faint map in a card beside it, and the trip. No buttons but "Where
+   to?" when idle, one big lime key along the card's foot. With a trip under way the
+   turn comes first: a big arrow, the distance and the road, the map faded behind them
+   (lime by day). The map is a display that always follows the rider and zooms with
+   speed; swipes go through it, and a tap gives it the whole screen to look around (one
+   close chip). "Arrived" is tapped to finish. Under the turn, while on the route (not
+   while a new one is found): at a flyover or underpass, a side view of the fork with
+   which road to be on ("Take flyover", "Go below flyover", `structureSign`), and a
+   traffic light within 400 m ("Signal in 180 m", "Signal at the turn",
    `nav.signalAhead`); both drawn in `components/RoadSigns.tsx`. The Trip screen's turns
    carry the same side view, and the light on a turn with a signal at its junction
    (`turns.ts`). The map marks flyovers, tunnels and signals itself, in RIDECORE's
-   colours (`map-theme.ts`). The phone's state sits in the room the
-   round dials leave in the corners (`components/StatusCorners.tsx`): signal bars with a
-   SIM (or Wi-Fi, airplane mode, "Offline"), GPS, a connected headset, the battery; a
-   word only when something's wrong. Away from the dash the top line carries them, as
-   icons. Settings → On the dash and Status switch each part on or off (speed, map, trip,
-   Where to, music, weather; clock, heading, weather, network, GPS, headset, battery;
-   `src/ridecore/dash.ts`); what's off gives its room
-   to the rest. With the map
-   off the next turn still shows, under the speed. The readout under the map (the right
-   dial in landscape, `components/TripReadout.tsx`) has faces, tapped through with dots
-   to show which: the trip and the ride while there's one, what plays while there's
-   something, the weather, the time (`src/ridecore/faces.ts`). The one tapped to stays,
-   across restarts; something starting shows itself (a trip always, a ride or music
-   unless a trip is under way), and a face that goes hands over to the first there is,
-   in that order. What plays shows its cover (the whole dial in landscape, darkened
-   under the words), song and artist, bars moving while it plays, and keys for back,
-   play or pause, and next; those keys work the music instead of turning the face. A
-   small dial (most phones in landscape) drops Back, which the Music screen still has,
-   and the smallest also the artist.
+   colours (`map-theme.ts`). The top line (`components/StatusLine.tsx`), big enough to
+   read riding, has the time, heading and weather on the left, and on the right a ride
+   being recorded and the phone's state as a car's tell-tales: signal bars with a SIM
+   (or Wi-Fi, airplane mode, "Offline"), a connected headset, GPS, the battery; a word
+   only when something's wrong. In portrait the heading and temperature give way, the
+   rain warning stays. Settings → On the dash and Status switch each part on or off
+   (speed, map, trip, Where to, music, weather; clock, heading, weather, network, GPS,
+   headset, battery; `src/ridecore/dash.ts`); what's off gives its room to the rest.
+   With the map off the next turn still shows, under the speed. The trip
+   (`components/TripReadout.tsx`, a column beside the turn in landscape, under it in
+   portrait) has faces, tapped through with dots to show which: the trip and the ride
+   while there's one, what plays while there's something, the weather, the time
+   (`src/ridecore/faces.ts`). The one tapped to stays, across restarts; something
+   starting shows itself (a trip always, a ride or music unless a trip is under way),
+   and a face that goes hands over to the first there is, in that order. What plays
+   shows its cover, the song, bars moving while it plays, and one big key to play or
+   pause; skipping is the Music screen's and the handlebar's.
 2. Where to (`screens/GoPage.tsx`): typing on a mounted phone is slow, so places picked
    before (from search or these keys) come first, one tap to go again (`src/ridecore/recent.ts`, the last
    6; hold one to forget it), then saved trips as cards, then search (the keyboard's
@@ -159,6 +159,31 @@ by speed only while navigating; `mapService.setFollowZoomBySpeed()` (below) lets
 dash's camera do it while just riding too. TrailCompass's fuel and food pins start
 switched off (Settings switches them on), so the map stays clean. Landscape lays the
 speed, road and trip side by side; portrait stacks them.
+
+## Riding dashboard rules
+
+RIDECORE is read at arm's length on a moving bike and worked in gloves, so every screen
+keeps to numbers taken from driver-distraction and legibility research (NHTSA's
+visual-manual guidelines, ISO 15008, Android for Cars, touch studies under vibration).
+A phone on the bars sits about 75 cm from the eye; on Android 1 CSS px = 1 dp ≈ 0.16 mm.
+The sizes are tokens in `ridecore.css` (`--rc-type-*`, `--rc-target*`), with the
+reasoning beside them.
+
+- Speed figures about 19 mm tall; anything read riding at least 36 px (a capital about
+  4 mm), labels and units 24 px.
+- Touch targets at least 126 px (20 mm), never under 110 px, 32 px apart; four at most on
+  a screen used riding, six on one used stopped.
+- Five things at most on the dash. No hidden press-and-holds, no scrolling text.
+- **Riding or stopped** (`src/ridecore/riding.ts`): riding from 8 km/h, stopped again at
+  5 km/h, so a walking pace never flickers; with no speed for 30 s, stopped. The device
+  carries `data-riding` while moving, for screens to keep to a glance.
+- **Day and night** (`src/ridecore/daylight.ts`): dark on light by day, which reads best in
+  sunlight, dark by night so the screen doesn't glare. Auto follows the sun at the
+  rider's position, worked out on the phone (the place kept to about 10 km, for a start
+  without GPS; no place at all, 6 am to 6 pm); Settings → Riding → Day & night pins
+  either. The device carries `data-theme`; `ridecore.css` swaps its colour tokens, the
+  lime staying the fill of keys and turning olive as text. By day the map is the dark
+  map turned over by a CSS filter, its hues kept, so there's no second style to keep.
 
 ## The phone it runs on
 

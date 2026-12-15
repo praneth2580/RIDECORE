@@ -10,6 +10,7 @@ import {
   type MapPackMeta,
 } from '../engine';
 import type { DashShows } from '../dash';
+import type { ScreenMode } from '../daylight';
 import { device, type HomeStatus, type Layout } from '../device';
 import {
   BatteryIcon,
@@ -51,7 +52,13 @@ interface SettingsPageProps {
   /** What the dash shows, just below this page. */
   dash: DashShows;
   onDash: (shows: DashShows) => void;
+  /** Day or night screen: the sun's (auto), or pinned. */
+  screenMode: ScreenMode;
+  onScreenMode: (mode: ScreenMode) => void;
 }
+
+const SCREEN_MODES: ScreenMode[] = ['auto', 'day', 'night'];
+const SCREEN_MODE_WORDS: Record<ScreenMode, string> = { auto: 'Auto, by the sun', day: 'Day', night: 'Night' };
 
 const onOff = (on: boolean) => (on ? 'On' : 'Off');
 
@@ -59,7 +66,7 @@ const onOff = (on: boolean) => (on ? 'On' : 'Off');
  * Settings as a device has them: keys to tap, lit when on, in a grid that fills the
  * screen either way up. What the dash shows first, as this sits right above it.
  */
-export function SettingsPage({ layout, onLayout, keepOn, onKeepOn, voiceOn, onVoice, dash, onDash }: SettingsPageProps) {
+export function SettingsPage({ layout, onLayout, keepOn, onKeepOn, voiceOn, onVoice, dash, onDash, screenMode, onScreenMode }: SettingsPageProps) {
   const [autoRecord, setAutoRecord] = useState(() => rideLogService.getAutoRecord());
   const [pins, setPins] = useState(() => mapService.overlaysOnMap());
   const [speedZoom, setSpeedZoomState] = useState(getSpeedZoom);
@@ -96,7 +103,7 @@ export function SettingsPage({ layout, onLayout, keepOn, onKeepOn, voiceOn, onVo
         />
       </div>
 
-      {/* The top line's, then the phone's state: in the dash's corners, else the top line. */}
+      {/* The top line: the time, heading and weather, then the phone's state. */}
       <h3 className="rc-section">Status</h3>
       <div className="rc-keys">
         {part('clock', 'Clock', <ClockIcon />)}
@@ -131,6 +138,13 @@ export function SettingsPage({ layout, onLayout, keepOn, onKeepOn, voiceOn, onVo
             rideLogService.setAutoRecord(!autoRecord);
             setAutoRecord(!autoRecord);
           }}
+        />
+        <Key
+          icon={<SunIcon />}
+          label="Day & night"
+          state={SCREEN_MODE_WORDS[screenMode]}
+          steps={{ count: SCREEN_MODES.length, at: SCREEN_MODES.indexOf(screenMode) }}
+          onClick={() => onScreenMode(SCREEN_MODES[(SCREEN_MODES.indexOf(screenMode) + 1) % SCREEN_MODES.length]!)}
         />
         <Key icon={<ScreenOnIcon />} label="Screen on" state={keepOn ? 'Always' : 'Navigating'} on={keepOn} onClick={() => onKeepOn(!keepOn)} />
       </div>
