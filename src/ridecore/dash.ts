@@ -8,7 +8,7 @@ export interface DashShows {
   /** The map. Turns still show without it. */
   map: boolean;
   /**
-   * The dial right of the map in landscape, a line under it in portrait: the trip, the
+   * The dial right of the speed in landscape, a card under it upright: the trip, the
    * ride, what plays, the weather or the time, tapped through (faces.ts).
    */
   trip: boolean;

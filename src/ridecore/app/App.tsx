@@ -434,6 +434,8 @@ export function App() {
       data-mode={dash ? undefined : mode}
       data-theme={screen.theme}
       data-riding={riding ? 'true' : undefined}
+      // The dash in view: the top line goes see-through over its map.
+      data-screen={dash && page === DASH && row === DASH_ROW ? 'dash' : undefined}
     >
       {dash ? (
         <StatusLine
@@ -490,6 +492,8 @@ export function App() {
               data-speed={shows.speed ? undefined : 'off'}
               data-map={shows.map ? undefined : 'off'}
               data-trip={shows.trip ? undefined : 'off'}
+              // The map on: the whole screen, the dials over it (ridecore.css).
+              data-over={dash && shows.map ? 'true' : undefined}
             >
               {dash && shows.speed ? (
                 <div className="rc-speed">

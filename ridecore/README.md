@@ -61,11 +61,16 @@ as on Android. Left and right, from the dash:
    unstars it), then the country's most played stations. One plays at a time: starting the
    radio pauses the phone's music and the other way round (`src/ridecore/media.ts`).
 1. The dash, read in a glance (sizes from driver-distraction and legibility research;
-   the rules are in "Riding dashboard rules" below): the speed in a thick ring, the
-   next turn over a faint map in a card beside it, and the trip. No buttons but "Where
-   to?" when idle, one big lime key along the card's foot. With a trip under way the
-   turn comes first: a big arrow, the distance and the road, the map faded behind them
-   (lime by day). The map is a display that always follows the rider and zooms with
+   the rules are in "Riding dashboard rules" below): the map is the whole screen, at
+   full strength, under the top line too, and the rest floats over it. In landscape the
+   speed in a thick ring on the left and the trip as a round dial on the right (a ring
+   round it lit as far along as the trip is), the next turn as a card between them at
+   the top: the arrow, the distance and the road. Upright, the turn at the top and the
+   speed and the trip at the foot, the map between them, where the rider's arrow keeps.
+   No buttons but "Where to?" when idle, one big lime key (between the dials, or where
+   the turn shows upright). With the map switched off the dash goes back to the speed,
+   the turn in a card (lime by day) and the trip side by side, or stacked upright. The
+   map is a display that always follows the rider and zooms with
    speed; swipes go through it, and a tap gives it the whole screen to look around (one
    close chip). "Arrived" is tapped to finish. Under the turn, while on the route (not
    while a new one is found): at a flyover or underpass, a side view of the fork with

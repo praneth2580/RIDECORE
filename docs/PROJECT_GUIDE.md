@@ -215,7 +215,7 @@ Each screen after the dash is a `Page` (§8): its name small and centred at the 
 First start only: "How is the phone mounted?", with two pictures (`LayoutPicture`, also used in Settings) for Landscape and Portrait. The choice goes to `device.setLayout()`, which keeps it and locks the screen that way.
 
 ### The dash (in `App.tsx`)
-Not a `Page`: a `<main className="rc-cluster">` holding `SpeedDial`, `MapZone` and `TripReadout`, each shown only if switched on in Settings (`data-speed`, `data-map`, `data-trip` set to `off` hand the room to the rest in CSS). With the map off, the next turn still shows. With all three off, a line says where to switch them back on.
+Not a `Page`: a `<main className="rc-cluster">` holding `SpeedDial`, `MapZone` and `TripReadout`, each shown only if switched on in Settings (`data-speed`, `data-map`, `data-trip` set to `off` hand the room to the rest in CSS). With the map on, `data-over` lays the map over the whole dash (under the status line too) and floats the speed, the trip and the turn over it; `MapZone` measures them so the camera keeps the rider clear (`--rc-map-lift` upright, with no turn). With the map off, the next turn still shows. With all three off, a line says where to switch them back on.
 
 The readout shows one thing at a time, the first that applies: the **trip**, the **ride** being recorded, the **music** playing, the **weather**, else the **clock** (§8, `TripReadout`). Music and weather appear there only if their own dash parts are on, and the readout itself needs Trip on.
 

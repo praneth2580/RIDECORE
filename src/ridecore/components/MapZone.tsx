@@ -75,7 +75,34 @@ export function MapZone(props: MapZoneProps) {
     const head = headRef.current;
     const foot = footRef.current;
     mapService.setTopInset(head && head.offsetHeight > 0 ? head.offsetTop + head.offsetHeight : 0);
-    const bottom = zone && foot && foot.offsetHeight > 0 ? Math.max(0, zone.clientHeight - foot.offsetTop) : 0;
+    let bottom = zone && foot && foot.offsetHeight > 0 ? Math.max(0, zone.clientHeight - foot.offsetTop) : 0;
+    // On the dash the map is the whole screen, the speed and the trip floating over it
+    // (ridecore.css). Upright they sit along the foot: the rider's arrow keeps above them.
+    const cluster = zone?.parentElement;
+    if (zone && cluster && zone.dataset.mode === 'dash' && zone.dataset.map !== 'off') {
+      let lift = 0;
+      if (!window.matchMedia('(orientation: landscape)').matches) {
+        const dials = Array.from(cluster.querySelectorAll<HTMLElement>(':scope > .rc-speed, :scope > .rc-trip'));
+        const zoneBox = zone.getBoundingClientRect();
+        const dialsTop = dials.length ? Math.min(...dials.map((dial) => dial.getBoundingClientRect().top)) : zoneBox.bottom;
+        bottom = Math.max(0, zoneBox.bottom - dialsTop);
+        // Where to moves up to where the turn shows.
+        if (foot && foot.offsetHeight > 0) {
+          mapService.setTopInset(foot.offsetTop + foot.offsetHeight);
+          // No turn: the rider keeps to the map's middle, so the map runs up past the
+          // screen until its middle is the middle of the room between Where to and the
+          // dials. A turn: the camera keeps the rider above the dials itself.
+          const page = cluster.parentElement?.getBoundingClientRect();
+          if (page) lift = Math.max(0, Math.round(page.top + page.bottom - foot.getBoundingClientRect().bottom - dialsTop));
+        }
+      }
+      if (cluster.style.getPropertyValue('--rc-map-lift') !== `${lift}px`) cluster.style.setProperty('--rc-map-lift', `${lift}px`);
+      mapService.setBottomInset(bottom);
+      mapService.setSideInset(0);
+      // The credit sits at the foot, clear of the dials and the page dots.
+      zone.style.setProperty('--tc-credit-inset', '1rem');
+      return;
+    }
     mapService.setBottomInset(bottom);
     mapService.setSideInset(0);
     zone?.style.setProperty('--tc-credit-inset', `${bottom}px`);
@@ -107,9 +134,21 @@ export function MapZone(props: MapZoneProps) {
       // The map changed size under the routes on offer (the panel opening, the phone turning).
       if (offerRef.current) fitOffer();
     });
-    for (const el of [zoneRef.current, headRef.current, footRef.current, panelRef.current]) if (el) observer.observe(el);
-    measure();
-    return () => observer.disconnect();
+    // The dials over the map come and go (Settings → On the dash, the trip's faces).
+    const cluster = zoneRef.current?.parentElement;
+    const watch = () => {
+      observer.disconnect();
+      const overlays = cluster ? Array.from(cluster.querySelectorAll<HTMLElement>(':scope > .rc-speed, :scope > .rc-trip')) : [];
+      for (const el of [zoneRef.current, headRef.current, footRef.current, panelRef.current, ...overlays]) if (el) observer.observe(el);
+      measure();
+    };
+    const children = new MutationObserver(watch);
+    if (cluster) children.observe(cluster, { childList: true });
+    watch();
+    return () => {
+      observer.disconnect();
+      children.disconnect();
+    };
   }, [measure, fitOffer, nav.status, mode]);
 
   // The camera stops following while routes are on offer.

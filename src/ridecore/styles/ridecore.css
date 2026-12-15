@@ -36,6 +36,10 @@
   --rc-line: rgba(255, 255, 255, 0.07);
   /* Behind words over the map. */
   --rc-scrim: rgba(0, 0, 0, 0.92);
+  /* Over the dash's map: the top line's shade, and the dials' faces. */
+  --rc-shade: rgba(0, 0, 0, 0.8);
+  --rc-disc: rgba(12, 12, 13, 0.88);
+  --rc-disc-solid: #0c0c0d;
 
   /* Sizes for a phone on the bars, about 75 cm from the eye (1 px = 1 dp ≈ 0.16 mm).
      Read while riding: a capital about 4 mm tall (ISO 15008's 20′ at that distance).
@@ -98,6 +102,9 @@
   --rc-dot: #b9bbb2;
   --rc-line: rgba(0, 0, 0, 0.1);
   --rc-scrim: rgba(255, 255, 255, 0.94);
+  --rc-shade: rgba(238, 240, 232, 0.9);
+  --rc-disc: rgba(255, 255, 255, 0.92);
+  --rc-disc-solid: #ffffff;
   /* TrailCompass's tokens took :root's values; for what it draws on the map, again. */
   --tc-bg: var(--rc-bg);
   --tc-bg-elevated: var(--rc-tile);
@@ -115,12 +122,14 @@
 /* ── The device: the status line over the stack of pages ─── */
 
 .rc-device {
+  /* The top line's height: the pages keep it clear; the dash's map runs under it. */
+  --rc-status-h: calc(3.2rem + var(--rc-top));
   position: fixed;
   inset: 0;
   display: grid;
   /* minmax(0, …): nothing inside may widen the screen past the phone's. */
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   background: var(--rc-bg);
   color: var(--rc-text);
   font-family: var(--rc-font);
@@ -188,9 +197,18 @@
   height: 100%;
 }
 
+/* Every page starts under the top line, which lies over the screens (so the dash's map
+   can run under it). */
 .rc-page {
+  --rc-page-top: 0.9rem;
   min-height: 100%;
-  padding: 0.9rem calc(1.2rem + var(--rc-right)) calc(1.6rem + var(--rc-bottom)) calc(1.2rem + var(--rc-left));
+  padding: calc(var(--rc-status-h) + var(--rc-page-top)) calc(1.2rem + var(--rc-right)) calc(1.6rem + var(--rc-bottom))
+    calc(1.2rem + var(--rc-left));
+}
+
+/* The map taking the screen hides the top line: no room kept for it. */
+.rc-device[data-mode] .rc-page {
+  --rc-status-h: 0px;
 }
 
 /* Clear of the column's dots, down the right edge. */
@@ -361,7 +379,7 @@
 }
 
 /* The dash: exactly one screen, read in a glance. Five things at most (BMW's Pure Ride
-   and Ducati's road modes keep to as few): the speed, the next turn over a faint map,
+   and Ducati's road modes keep to as few): the speed, the next turn over the map,
    one trip figure, the phone's state in the top line, a ride being recorded. */
 .rc-page.rc-page-dash {
   --rc-edge-left: calc(1.25rem + var(--rc-left));
@@ -466,16 +484,32 @@
    tell-tales, a word only when something's wrong. */
 .rc-statusline {
   container-type: inline-size;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
   display: flex;
   align-items: center;
   gap: 1.25rem;
-  min-height: 3rem;
+  box-sizing: border-box;
+  height: var(--rc-status-h);
   padding: calc(0.5rem + var(--rc-top)) calc(1.5rem + var(--rc-right)) 0 calc(1.5rem + var(--rc-left));
+  background: var(--rc-bg);
+  pointer-events: none;
+  transition: background 200ms ease;
   color: var(--rc-copy);
   font-size: var(--rc-type-ride);
   line-height: 1.2;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+
+/* Over the dash's map: a shade fading down, so the line reads and the map shows. */
+.rc-device[data-screen='dash'] .rc-statusline {
+  background: linear-gradient(var(--rc-shade) 45%, transparent);
+  height: calc(var(--rc-status-h) + 1.5rem);
+  padding-bottom: 1.5rem;
 }
 
 .rc-statusline-left,
@@ -703,9 +737,9 @@
   display: none;
 }
 
-/* On the dash the map is a card between the speed and the trip: a display that always
-   follows the rider and zooms with speed; swipes pass through it, a tap opens it. With
-   a trip under way the turn comes first and the map fades behind it. */
+/* On the dash the map always follows the rider and zooms with speed; swipes pass
+   through it, a tap opens it. With the map switched on it's the whole screen, the
+   dials over it ("The dash over the map", below). */
 .rc-zone[data-mode='dash'] {
   z-index: 0;
   cursor: pointer;
@@ -713,23 +747,24 @@
 
 .rc-zone[data-mode='dash'] .tc-map-container {
   pointer-events: none;
-  transition: opacity 400ms ease;
 }
 
-.rc-device:is([data-status='navigating'], [data-status='rerouting'], [data-status='paused'], [data-status='arrived'])
-  .rc-zone[data-mode='dash'] .tc-map-container {
-  opacity: 0.35;
-}
-
-/* By day the turn's card is lime, the faint map tinted by it, the arrow and words black. */
+/* The map switched off: by day the turn's card is lime, the arrow and words black. */
 .rc-device[data-theme='day']:is([data-status='navigating'], [data-status='rerouting'], [data-status='paused'], [data-status='arrived'])
-  .rc-zone[data-mode='dash'] {
+  .rc-zone[data-mode='dash'][data-map='off'] {
   background: var(--rc-lime);
 }
 
-.rc-device[data-theme='day']:is([data-status='navigating'], [data-status='rerouting'], [data-status='paused'], [data-status='arrived'])
-  .rc-zone[data-mode='dash'] .tc-map-container {
-  opacity: 0.18;
+.rc-device[data-theme='day'] .rc-zone[data-mode='dash'][data-map='off'] .rc-glyph-line {
+  stroke: var(--rc-on-lime);
+}
+
+.rc-device[data-theme='day'] .rc-zone[data-mode='dash'][data-map='off'] .rc-glyph-fill {
+  fill: var(--rc-on-lime);
+}
+
+.rc-device[data-theme='day'] .rc-zone[data-mode='dash'][data-map='off'] .rc-glyph-hole {
+  fill: var(--rc-lime);
 }
 
 /* The turn fills the card: the arrow at the top, the distance and the road under it. */
@@ -766,18 +801,6 @@
 
 .rc-zone[data-mode='dash'] .rc-glyph-hole {
   fill: var(--rc-surface);
-}
-
-.rc-device[data-theme='day'] .rc-zone[data-mode='dash'] .rc-glyph-line {
-  stroke: var(--rc-on-lime);
-}
-
-.rc-device[data-theme='day'] .rc-zone[data-mode='dash'] .rc-glyph-fill {
-  fill: var(--rc-on-lime);
-}
-
-.rc-device[data-theme='day'] .rc-zone[data-mode='dash'] .rc-glyph-hole {
-  fill: var(--rc-lime);
 }
 
 .rc-zone[data-mode='dash'] .rc-banner-copy {
@@ -4135,7 +4158,7 @@ button.rc-banner {
 @media (orientation: landscape) {
   /* Landscape is short: a page's name smaller and tighter, the Dash handle slimmer. */
   .rc-page {
-    padding-top: 0.25rem;
+    --rc-page-top: 0.25rem;
     padding-bottom: calc(0.75rem + var(--rc-bottom));
   }
 
@@ -4264,5 +4287,371 @@ button.rc-banner {
 
   .rc-empty-title {
     font-size: 26px;
+  }
+}
+
+/* ── The dash over the map ───────────────────────────────── *
+   The map is the whole screen, under the top line too, at full strength: what the
+   rider looks at. The speed and the trip float over it as dials with solid faces, so
+   their figures read over any map; the turn is a card at the top, as a car's cluster
+   draws its gauges over the navigation. Landscape: the speed left, the trip right, the
+   turn and Where to between. Upright: the turn (or Where to) at the top, the speed and
+   the trip at the foot, the map between, where the rider's arrow keeps (MapZone).
+   With the map switched off the dash keeps the layout above. Last in the file, so
+   these win. */
+.rc-page.rc-page-dash:has(> .rc-cluster[data-over]) {
+  position: relative;
+  padding-top: calc(var(--rc-status-h) + 0.5rem);
+}
+
+.rc-cluster[data-over] {
+  position: static;
+}
+
+.rc-cluster[data-over] > .rc-zone {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  min-height: 0;
+  border-radius: 0;
+  background: var(--rc-bg);
+}
+
+.rc-cluster[data-over] > .rc-speed,
+.rc-cluster[data-over] > .rc-trip {
+  position: relative;
+  z-index: 1;
+}
+
+/* Solid faces, a shadow to lift them off the map. */
+.rc-cluster[data-over] .rc-speed .rc-dial,
+.rc-cluster[data-over] > .rc-trip,
+.rc-cluster[data-over] .rc-banner {
+  background: var(--rc-disc);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.4);
+}
+
+.rc-cluster[data-over] .rc-speed .rc-dial {
+  border-radius: 50%;
+}
+
+.rc-cluster[data-over] > .rc-trip {
+  container-type: inline-size;
+}
+
+/* The turn: a card at the top, the arrow beside the distance, as big as the card's
+   width allows (a distance is up to 3.6 em wide: "1.2 km"); the road and the signs
+   under them, across the card. */
+.rc-cluster[data-over] .rc-zone-head {
+  container-type: inline-size;
+  top: calc(var(--rc-map-lift, 0px) + var(--rc-status-h) + 0.5rem);
+  right: var(--rc-edge-right);
+  bottom: auto;
+  left: var(--rc-edge-left);
+  align-items: stretch;
+  padding: 0;
+}
+
+.rc-cluster[data-over] .rc-banner {
+  --rc-banner-pad: 1rem;
+  --rc-banner-glyph: clamp(3rem, 20cqi, 5.5rem);
+  flex-direction: row;
+  align-items: center;
+  gap: 0.2rem 1rem;
+  height: auto;
+  padding: var(--rc-banner-pad) calc(var(--rc-banner-pad) + 0.25rem);
+  border-radius: 28px;
+}
+
+.rc-cluster[data-over] .rc-banner:has(> .rc-glyph) {
+  display: grid;
+  grid-template-columns: var(--rc-banner-glyph) minmax(0, 1fr);
+}
+
+.rc-cluster[data-over] .rc-banner:has(> .rc-glyph) .rc-banner-copy {
+  display: contents;
+}
+
+.rc-cluster[data-over] .rc-banner:has(> .rc-glyph) :is(.rc-banner-text, .rc-banner-signs) {
+  grid-column: 1 / -1;
+}
+
+.rc-cluster[data-over] .rc-banner .rc-glyph {
+  width: var(--rc-banner-glyph);
+  height: var(--rc-banner-glyph);
+}
+
+.rc-cluster[data-over] .rc-banner-copy {
+  flex: 1;
+  width: auto;
+}
+
+.rc-cluster[data-over] .rc-banner-title {
+  font-size: clamp(2rem, calc((100cqi - 2 * var(--rc-banner-pad) - 0.5rem - var(--rc-banner-glyph) - 1rem) / 3.6), 4.5rem);
+}
+
+.rc-cluster[data-over] .rc-banner-text {
+  margin: 0;
+  font-size: clamp(22px, 9cqi, 36px);
+}
+
+.rc-cluster[data-over] .rc-banner-signs {
+  margin: 0.2rem 0 0;
+}
+
+.rc-cluster[data-over] .rc-glyph-hole {
+  fill: var(--rc-disc-solid);
+}
+
+/* Where to: one big lime key over the map. */
+.rc-cluster[data-over] .rc-zone-foot {
+  right: var(--rc-edge-right);
+  bottom: calc(3.5rem + var(--rc-bottom));
+  left: var(--rc-edge-left);
+}
+
+.rc-cluster[data-over] .rc-whereto {
+  max-width: 100%;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+/* The map's credit: at the foot, in the middle, on one line where it fits, clear of
+   the dials and the page dots. */
+.rc-cluster[data-over] .tc-map-container .maplibregl-ctrl-bottom-right {
+  left: 0;
+  display: flex;
+  justify-content: center;
+}
+
+/* Landscape: the speed left, the trip right, a little smaller, so the turn between them
+   has room (13rem at the least). Room on the right for the dash's page dots. */
+@media (orientation: landscape) {
+  .rc-cluster[data-over] {
+    --rc-dots-room: 0.75rem;
+    --rc-speed-size: min(33vw, calc(100dvh - var(--rc-status-h) - 1.9rem - var(--rc-bottom)));
+    --rc-trip-size: min(
+      calc(var(--rc-speed-size) * 0.86),
+      calc(100vw - var(--rc-speed-size) - 2.5rem - 2rem - var(--rc-dots-room) - 13rem - var(--rc-left) - var(--rc-right))
+    );
+    --rc-speed-room: calc(var(--rc-speed-size) + 1rem);
+    --rc-trip-room: calc(var(--rc-trip-size) + 1rem + var(--rc-dots-room));
+    grid-template-columns: var(--rc-speed-size) minmax(0, 1fr) var(--rc-trip-size);
+    column-gap: 1rem;
+    align-items: center;
+    padding-right: var(--rc-dots-room);
+  }
+
+  .rc-cluster[data-over][data-speed='off'] {
+    --rc-speed-room: 0px;
+    grid-template-columns: minmax(0, 1fr) var(--rc-trip-size);
+  }
+
+  .rc-cluster[data-over][data-trip='off'] {
+    --rc-trip-room: 0px;
+    grid-template-columns: var(--rc-speed-size) minmax(0, 1fr);
+  }
+
+  .rc-cluster[data-over] > .rc-speed {
+    grid-column: 1;
+  }
+
+  .rc-cluster[data-over] .rc-zone-head,
+  .rc-cluster[data-over] .rc-zone-foot {
+    right: calc(var(--rc-edge-right) + var(--rc-trip-room));
+    left: calc(var(--rc-edge-left) + var(--rc-speed-room));
+  }
+
+  .rc-cluster[data-over] .rc-banner {
+    --rc-banner-glyph: clamp(2.5rem, 18cqi, 3.75rem);
+    --rc-banner-pad: 0.9rem;
+    column-gap: 0.75rem;
+  }
+
+  .rc-cluster[data-over] .rc-banner-title {
+    font-size: clamp(
+      2rem,
+      calc((100cqi - 2 * var(--rc-banner-pad) - 0.5rem - var(--rc-banner-glyph) - 0.75rem) / 3.6),
+      3.5rem
+    );
+  }
+
+  .rc-cluster[data-over] .rc-banner-text {
+    font-size: clamp(20px, 10cqi, 30px);
+  }
+
+  /* A narrow card: a sign's words go to a second line, not to "…". */
+  .rc-cluster[data-over] .rc-sign {
+    padding-top: 0.35rem;
+    padding-bottom: 0.35rem;
+    border-radius: 20px;
+    font-size: clamp(18px, 9cqi, 24px);
+    line-height: 1.15;
+    white-space: normal;
+  }
+
+  .rc-cluster[data-over] .rc-whereto {
+    min-width: min(100%, 15rem);
+    padding: 0 1.5rem;
+  }
+
+  /* The trip as a round dial: its figures centred and sized to it, a ring round it lit
+     as far along as the trip is. */
+  .rc-cluster[data-over] > .rc-trip {
+    grid-column: -2;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'label'
+      'value'
+      'detail'
+      'dots';
+    align-self: center;
+    align-content: center;
+    justify-items: center;
+    row-gap: 0.1rem;
+    box-sizing: border-box;
+    width: var(--rc-trip-size);
+    height: var(--rc-trip-size);
+    padding: 13%;
+    border-radius: 50%;
+    text-align: center;
+  }
+
+  .rc-cluster[data-over] > .rc-trip::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(var(--rc-ink) calc(var(--p, 0) * 360deg), var(--rc-raised) 0);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 10px), #000 calc(100% - 9px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 10px), #000 calc(100% - 9px));
+    pointer-events: none;
+  }
+
+  .rc-cluster[data-over] > .rc-trip .rc-trip-label {
+    max-width: 100%;
+    font-size: clamp(16px, 10cqi, 24px);
+  }
+
+  .rc-cluster[data-over] > .rc-trip .rc-trip-value {
+    max-width: 100%;
+    font-size: clamp(28px, 21cqi, 64px);
+  }
+
+  .rc-cluster[data-over] > .rc-trip .rc-trip-detail {
+    max-width: 100%;
+    font-size: clamp(20px, 14cqi, 40px);
+  }
+
+  .rc-cluster[data-over] > .rc-trip .rc-trip-scale {
+    display: none;
+  }
+
+  .rc-cluster[data-over] > .rc-trip .rc-trip-dots {
+    justify-content: center;
+    margin-top: 0.5rem;
+  }
+
+  .rc-cluster[data-over] > .rc-trip[data-kind='lean'] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'label'
+      'tilt'
+      'value'
+      'detail'
+      'dots';
+  }
+
+  /* What plays, in the dial: the song and one big key; the cover is the Music screen's. */
+  .rc-cluster[data-over] > .rc-trip[data-kind='music'] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'label'
+      'value'
+      'keys'
+      'dots';
+    justify-items: center;
+    row-gap: 0.4rem;
+  }
+
+  .rc-cluster[data-over] > .rc-trip[data-kind='music'] .rc-trip-art {
+    display: none;
+  }
+
+  .rc-cluster[data-over] > .rc-trip[data-kind='music'] .rc-trip-value {
+    font-size: clamp(18px, 11cqi, 30px);
+    text-align: center;
+  }
+
+  .rc-cluster[data-over] > .rc-trip[data-kind='music'] .rc-trip-play {
+    width: clamp(4rem, 40cqi, var(--rc-target-min));
+    height: clamp(4rem, 40cqi, var(--rc-target-min));
+  }
+}
+
+/* Upright: the turn (or Where to) at the top; the speed and, under it, the trip at the
+   foot; the map between them. */
+@media (orientation: portrait) {
+  .rc-cluster[data-over] {
+    --rc-speed-size: min(70vw, 29dvh);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.75rem;
+    padding-bottom: 3rem;
+  }
+
+  .rc-cluster[data-over] .rc-speed .rc-dial {
+    --rc-dial: var(--rc-speed-size);
+  }
+
+  .rc-cluster[data-over] > .rc-trip {
+    align-self: stretch;
+    padding: 0.8rem 1.25rem 1rem;
+    border-radius: 26px;
+  }
+
+  /* Which face: in the corner, so the card keeps to two lines and the line of progress. */
+  .rc-cluster[data-over] > .rc-trip:not([data-kind='music']) .rc-trip-dots {
+    position: absolute;
+    top: 1.15rem;
+    right: 1.25rem;
+    margin: 0;
+  }
+
+  .rc-cluster[data-over] > .rc-trip .rc-trip-label {
+    padding-right: 3.5rem;
+  }
+
+  .rc-cluster[data-over] > .rc-trip .rc-trip-value {
+    font-size: clamp(2rem, 14cqi, 3.5rem);
+  }
+
+  .rc-cluster[data-over] > .rc-trip .rc-trip-detail {
+    font-size: clamp(1.5rem, 9.5cqi, 2.5rem);
+  }
+
+  .rc-cluster[data-over] > .rc-trip .rc-trip-scale {
+    margin-top: 0.5rem;
+  }
+
+  .rc-cluster[data-over] .rc-zone-foot {
+    top: calc(var(--rc-map-lift, 0px) + var(--rc-status-h) + 0.5rem);
+    bottom: auto;
+  }
+
+  /* With no turn, the rider sits in the middle of the map: the map runs up past the top
+     of the screen far enough that its middle is the middle of the room between Where
+     to and the dials (MapZone sets the lift), the cards brought back down by as much. */
+  .rc-page.rc-page-dash:has(> .rc-cluster[data-over]) {
+    overflow: clip;
+  }
+
+  .rc-cluster[data-over] > .rc-zone {
+    top: calc(-1 * var(--rc-map-lift, 0px));
+  }
+
+  .rc-cluster[data-over] .rc-whereto {
+    width: 100%;
   }
 }

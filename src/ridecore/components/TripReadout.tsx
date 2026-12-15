@@ -89,9 +89,18 @@ export function TripReadout({ core, media, weather }: TripReadoutProps) {
   });
   const steps = available.length > 1;
   const music = face === 'music' && media ? media : null;
+  const shown = music ? null : readout(face === 'music' ? 'clock' : face, core, weather, lean);
+  const progress = shown?.progress;
   return (
-    <div className="rc-trip" data-kind={face} data-steps={steps ? 'true' : undefined} onClick={steps ? next : undefined}>
-      {music ? <MusicFace media={music} /> : <ReadoutFace {...readout(face === 'music' ? 'clock' : face, core, weather, lean)} />}
+    <div
+      className="rc-trip"
+      data-kind={face}
+      data-steps={steps ? 'true' : undefined}
+      // How far along, for the ring round the dial over the map (ridecore.css).
+      style={progress != null ? { ['--p' as string]: progress } : undefined}
+      onClick={steps ? next : undefined}
+    >
+      {music ? <MusicFace media={music} /> : shown ? <ReadoutFace {...shown} /> : null}
       {steps ? (
         <ol className="rc-trip-dots" aria-hidden>
           {available.map((one) => (
