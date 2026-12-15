@@ -400,6 +400,9 @@ Keep this list short and current. These are the only places a merge can conflict
   `READ_PHONE_STATE` permissions (asked for only when the rider sets a button to calls),
   for the handlebar module. TrailCompass's launcher
   filter is untouched.
+- `scripts/build-poi-tiles.py`: a fix, worth sending upstream. `--allow-drop`'s help said
+  "20% of", which argparse reads as a `%o` format; Python 3.14 rejects it when the option
+  is added, so the site's fuel and food build failed before doing anything. Now `%%`.
 - `src/services/ride-log.service.ts`: a fix, worth sending upstream. `discard()` finished
   the recorder, the recorder said "finished", and that was taken for a ride finished from
   the notification, so a discarded ride was saved anyway (TrailCompass's own Discard too).

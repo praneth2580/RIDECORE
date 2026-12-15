@@ -74,7 +74,8 @@ def main() -> None:
     )
     parser.add_argument(
         '--allow-drop', action='store_true',
-        help=f'replace the data even if a kind lost more than {MAX_DROP:.0%} of its places',
+        # argparse reads % in help as a format (Python 3.14 checks it up front): %% for a %.
+        help=f'replace the data even if a kind lost more than {MAX_DROP:.0%}% of its places',
     )
     parser.add_argument(
         '--out', type=pathlib.Path, default=OUT_DIR,
