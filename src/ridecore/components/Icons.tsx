@@ -174,6 +174,14 @@ export const GearIcon = () => (
   </Icon>
 );
 
+/** A newer RIDECORE: an arrow round, into a line. */
+export const UpdateIcon = () => (
+  <Icon>
+    <path d="M19 12a7 7 0 1 1-2.05-4.95" />
+    <path d="M19.5 4.5v4h-4" />
+  </Icon>
+);
+
 /** Maps kept on the phone, for riding without signal. */
 export const OfflineIcon = () => (
   <Icon>

@@ -17,6 +17,7 @@ import { Locked } from '../components/Locked';
 import { useIsRiding } from '../riding';
 import { TrackThumb } from '../components/TrackThumb';
 import { forgetPlace, loadRecentPlaces, rememberPlace, stopFor, type RecentPlace } from '../recent';
+import { findMapsLink } from '../gmaps';
 
 export interface GoPageHandle {
   /** Closes the search: the field emptied, the results gone, the pages free again. */
@@ -39,6 +40,8 @@ interface GoPageProps {
   focusSearch: number;
   onPick: (stop: TripStop) => void;
   onRideTrip: (route: SavedRoute) => void;
+  /** A Google Maps link pasted into the search: read and offered (LinkOffer). */
+  onLink: (text: string) => void;
   ref?: Ref<GoPageHandle>;
 }
 
@@ -54,14 +57,14 @@ const PLACES_RIDING = 4;
  * Nominatim, so it needs a connection). Riding, only the last few places: search and
  * the trips wait for a stop.
  */
-export function GoPage({ near, searching, onSearching, active, focusSearch, onPick, onRideTrip, ref }: GoPageProps) {
+export function GoPage({ near, searching, onSearching, active, focusSearch, onPick, onRideTrip, onLink, ref }: GoPageProps) {
   const [query, setQuery] = useState('');
   const [hits, setHits] = useState<PlaceHit[] | null>(null);
   const [searched, setSearched] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [trips, setTrips] = useState<SavedRoute[]>([]);
-  // Only this screen changes them, so they're read once.
+  // Read again each time the page comes into view (a shared link can add one).
   const [recent, setRecent] = useState<RecentPlace[]>(loadRecentPlaces);
   const [editMode, setEditing] = useState(false);
   const riding = useIsRiding();
@@ -72,10 +75,13 @@ export function GoPage({ near, searching, onSearching, active, focusSearch, onPi
   useEffect(() => {
     if (!active) return;
     let live = true;
+    // A place saved from a shared Google Maps link may have come in since.
+    const reread = () => live && setRecent(loadRecentPlaces());
     routeLibrary
       .list()
       .then((list) => live && setTrips(list))
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .finally(reread);
     return () => {
       live = false;
     };
@@ -108,6 +114,11 @@ export function GoPage({ near, searching, onSearching, active, focusSearch, onPi
     event.preventDefault();
     const asked = query.trim();
     if (asked.length < 2) return;
+    // A Google Maps link pasted in: where it goes, not a search for its words.
+    if (findMapsLink(asked)) {
+      onLink(asked);
+      return;
+    }
     inputRef.current?.blur();
     // Only the latest search shows its results.
     const mine = ++token.current;
@@ -165,8 +176,15 @@ export function GoPage({ near, searching, onSearching, active, focusSearch, onPi
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
+          // A Google Maps link pasted in goes straight to where it leads.
+          onPaste={(e) => {
+            const pasted = e.clipboardData.getData('text');
+            if (!findMapsLink(pasted)) return;
+            e.preventDefault();
+            onLink(pasted);
+          }}
           onFocus={() => onSearching(true)}
-          placeholder="Search a place"
+          placeholder="Search, or paste a Maps link"
           enterKeyHint="search"
           aria-label="Place"
         />

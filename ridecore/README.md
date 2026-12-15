@@ -99,7 +99,8 @@ as on Android. Left and right, from the dash:
 2. Where to (`screens/GoPage.tsx`): typing on a mounted phone is slow, so places picked
    before (from search or these keys) come first, one tap to go again (`src/ridecore/recent.ts`, the last
    6; Edit, then a tap, forgets one), then saved trips as cards, then search (the keyboard's
-   search key). A tap in the search field holds this screen until the search is closed
+   search key). A Google Maps link pasted into the search goes where it leads instead
+   (see "Google Maps links" below). A tap in the search field holds this screen until the search is closed
    (×, Back, picking a place, or 30 s alone): the field stays put and the results scroll
    inside. While a trip is under way this is the trip instead (`screens/TripPage.tsx`):
    time to go, distance left and arrival as big as the dash's numbers, two wide keys
@@ -226,6 +227,21 @@ RIDECORE is made for a phone kept for it alone, as that phone's home screen.
   drop it (up to 8). `RideCoreDevicePlugin` lists
   them (`listApps`, icons as PNG data URLs), opens them (`openApp`), and tells the web
   side when Home is pressed (the `home` event). In a browser there are none to list.
+- **Google Maps links.** A place or a route shared from Google Maps (its Share button,
+  then RIDECORE), or its link pasted into Where to's search, is read
+  (`src/ridecore/gmaps.ts`, `link.ts`) and offered (`components/LinkOffer.tsx`): Ride
+  there plans it, through the route's stops in order, to the usual route choice and
+  Start; Save keeps a place among Where to's places, or a route with stops among the
+  saved trips (planned quietly, `saveTrip` in `engine.ts`). The ride starts where the
+  rider is, so the link's start is left out. Google Maps shares a short link
+  (maps.app.goo.gl); the plugin follows it to the long one (`resolveLink`; the page
+  can't see where a redirect goes), and stops the link only names are searched.
+- **Updates.** Settings → Updates checks RIDECORE's website for a newer version
+  (`src/ridecore/update.ts` reads `download/latest.json`, which the Pages workflow
+  writes for each `ridecore-v*` release), shows what's new, and on a second tap
+  downloads it and hands it to Android's installer (TrailCompass's `AppUpdater` plugin;
+  the first time Android asks to allow installs from RIDECORE). TrailCompass's own check
+  stays out: it looks at TrailCompass's releases.
 - **Signal and headset.** `RideCoreDevicePlugin` reports the SIM, its signal bars, Wi-Fi
   or offline, airplane mode and a connected headset (`getStatus`, the `status` event;
   `RideCoreStatus.java`). It needs no permission, so the network type (4G, 5G) isn't
@@ -410,7 +426,8 @@ Keep this list short and current. These are the only places a merge can conflict
   (with `res/xml/ridecore_usb_module.xml`, RIDECORE's own file), an optional
   `android.hardware.usb.host` feature, and the `ANSWER_PHONE_CALLS` and
   `READ_PHONE_STATE` permissions (asked for only when the rider sets a button to calls),
-  for the handlebar module. TrailCompass's launcher
+  for the handlebar module; a `SEND` (`text/plain`) intent filter on `MainActivity`, so
+  Google Maps can share places and routes to RIDECORE. TrailCompass's launcher
   filter is untouched.
 - `scripts/build-poi-tiles.py`: a fix, worth sending upstream. `--allow-drop`'s help said
   "20% of", which argparse reads as a `%o` format; Python 3.14 rejects it when the option

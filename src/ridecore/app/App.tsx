@@ -9,6 +9,7 @@ import {
   offerSavedRoute,
   planTo,
   rideLogService,
+  saveTrip,
   setRouteOptions,
   useKeepAwake,
   voiceGuidance,
@@ -38,6 +39,9 @@ import { RoutePanel } from '../components/RoutePanel';
 import { SpeedDial } from '../components/SpeedDial';
 import { StatusLine } from '../components/StatusLine';
 import { TripReadout } from '../components/TripReadout';
+import { LinkOffer, type LinkOfferState } from '../components/LinkOffer';
+import { readShared, type SharedRoute } from '../link';
+import { rememberPlace } from '../recent';
 import { gpsState, speedKmh } from '../format';
 import { ChooseLayout } from '../screens/ChooseLayout';
 import { GoPage, type GoPageHandle } from '../screens/GoPage';
@@ -224,8 +228,27 @@ export function App() {
 
   // Android's back button closes what's open, then goes back up to the dash.
   // RIDECORE is the home screen: nothing is behind it.
+  // A Google Maps link, shared to RIDECORE or pasted into Go: read, then offered (LinkOffer).
+  const [linkOffer, setLinkOffer] = useState<LinkOfferState | null>(null);
+  const linkToken = useRef(0);
+  const openLink = (text: string) => {
+    const mine = ++linkToken.current;
+    goRef.current?.clear();
+    setLinkOffer({ state: 'reading' });
+    readShared(text, fix ? [fix.longitude, fix.latitude] : null).then(
+      (route) => mine === linkToken.current && setLinkOffer({ state: 'ready', route }),
+      (e: unknown) =>
+        mine === linkToken.current &&
+        setLinkOffer({ state: 'failed', message: e instanceof Error ? e.message : "Couldn't read that link" }),
+    );
+  };
+  const closeLink = () => {
+    linkToken.current += 1;
+    setLinkOffer(null);
+  };
   const backRef = useRef(() => {});
   const homeRef = useRef(() => {});
+  const sharedRef = useRef((_text: string) => {});
   useEffect(() => {
     backRef.current = () => {
       if (choosingRoute) finishTrip();
@@ -240,6 +263,7 @@ export function App() {
       goRef.current?.clear();
       showDash();
     };
+    sharedRef.current = openLink;
     // The handlebar module's buttons (module/README.md), each doing what the rider set
     // it to (Settings → Handlebar module → Buttons). The phone has already done its own
     // (volume, calls): those only come here to say what got in the way.
@@ -315,10 +339,14 @@ export function App() {
   useEffect(() => {
     const back = CapacitorApp.addListener('backButton', () => backRef.current());
     const home = device.addListener('home', () => homeRef.current());
+    // A place or route shared from Google Maps: the one that opened RIDECORE, and any after.
+    const shared = device.addListener('shared', ({ text }) => sharedRef.current(text));
+    void device.takeShared().then(({ text }) => text && sharedRef.current(text), () => undefined);
     const press = onModuleAction((event) => actionRef.current(event));
     return () => {
       void back.then((l) => l.remove());
       void home.then((l) => l.remove());
+      void shared.then((l) => l.remove());
       press();
     };
   }, []);
@@ -383,10 +411,30 @@ export function App() {
     mapService.resumeNavigationFollow();
   };
 
-  const plan = (stop: TripStop) => {
+  const plan = (stop: TripStop, via: TripStop[] = []) => {
     goRef.current?.clear();
     setSavedTrip(null);
-    void planTo(stop).then((error) => error && setToast({ message: error, tone: 'error' }));
+    void planTo(stop, via).then((error) => error && setToast({ message: error, tone: 'error' }));
+  };
+
+  const rideLink = (route: SharedRoute) => {
+    closeLink();
+    plan(route.destination, route.via);
+  };
+  /** A place goes among Go's places; a route with stops, among the saved trips. */
+  const saveLink = async ({ destination, via }: SharedRoute) => {
+    try {
+      if (via.length === 0) {
+        rememberPlace({ name: destination.name, subtitle: destination.notes, coordinate: destination.coordinate });
+        setToast({ message: `${destination.name} is in Where to`, tone: 'success' });
+      } else {
+        await saveTrip(`${destination.name} via ${via[0]!.name}`, destination, via);
+        setToast({ message: 'Saved in Where to → Saved trips', tone: 'success' });
+      }
+      closeLink();
+    } catch (e) {
+      fail(e, "Couldn't save it");
+    }
   };
 
   const retry = () => {
@@ -565,6 +613,7 @@ export function App() {
             focusSearch={focusSearch}
             onPick={plan}
             onRideTrip={rideTrip}
+            onLink={openLink}
           />
         )}
 
@@ -572,6 +621,8 @@ export function App() {
       </Pager>
 
       <TurnGlowEdges glow={glow} />
+
+      {linkOffer ? <LinkOffer offer={linkOffer} onRide={rideLink} onSave={saveLink} onClose={closeLink} /> : null}
 
       {toast ? (
         <p className="rc-toast" data-tone={toast.tone} role="status">

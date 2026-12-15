@@ -115,6 +115,18 @@ interface RideCoreDevicePlugin {
   addListener(eventName: 'status', listener: (status: PhoneStatus) => void): Promise<PluginListenerHandle>;
   /** What plays changed: another song, paused, another app. */
   addListener(eventName: 'media', listener: (media: PhoneMedia) => void): Promise<PluginListenerHandle>;
+  /**
+   * Text shared to RIDECORE that started it (Android's share sheet: Google Maps' Share),
+   * once: taken, it's gone. Shares while RIDECORE runs come as 'shared'.
+   */
+  takeShared(): Promise<{ text?: string }>;
+  /** Text shared to RIDECORE while it runs. */
+  addListener(eventName: 'shared', listener: (shared: { text: string }) => void): Promise<PluginListenerHandle>;
+  /**
+   * A short Google Maps link (maps.app.goo.gl) followed to the long one it stands for.
+   * Done by the phone: the page can't see where a redirect goes.
+   */
+  resolveLink(options: { url: string }): Promise<{ url: string }>;
 }
 
 export const NO_PHONE_MEDIA: PhoneMedia = { supported: false, access: false, active: false, playing: false };
@@ -160,6 +172,15 @@ class RideCoreDeviceWeb extends WebPlugin implements RideCoreDevicePlugin {
 
   async getCutout(): Promise<ScreenSides> {
     return NO_CUTOUT;
+  }
+
+  async takeShared(): Promise<{ text?: string }> {
+    return {};
+  }
+
+  /** A browser can't follow it: paste the long link instead. */
+  async resolveLink(): Promise<{ url: string }> {
+    throw new Error('Open the link in a browser, then paste the long one');
   }
 }
 

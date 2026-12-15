@@ -33,6 +33,7 @@ import {
   SearchIcon,
   SignalIcon,
   SunIcon,
+  UpdateIcon,
   VoiceIcon,
   ZoomIcon,
 } from '../components/Icons';
@@ -43,6 +44,7 @@ import { Locked } from '../components/Locked';
 import { Pager, type PagerHandle } from '../components/Pager';
 import { useIsRiding } from '../riding';
 import { bytes } from '../format';
+import { pressUpdate, updateWords, useUpdate } from '../update';
 
 interface SettingsPageProps {
   layout: Layout;
@@ -203,6 +205,10 @@ export function SettingsPage({
       <SettingsSheet title="Handlebar module" scroll fill={false}>
         <ModuleSettings />
       </SettingsSheet>
+
+      <SettingsSheet title="Updates" scroll>
+        <UpdateKeys />
+      </SettingsSheet>
     </Pager>
   );
 }
@@ -310,6 +316,46 @@ function PhoneKeys({ children }: { children: ReactNode }) {
         ) : (
           <p className="rc-note">Maps saved for trips or areas let you ride without signal.</p>
         )
+      ) : null}
+    </>
+  );
+}
+
+/**
+ * RIDECORE's own updates (update.ts): one key that checks the website, then gets the
+ * newer version and hands it to Android's installer. What's new shows under it.
+ */
+function UpdateKeys() {
+  const update = useUpdate();
+  const current = 'current' in update && update.current ? update.current : null;
+  const release = 'release' in update ? update.release : undefined;
+  return (
+    <>
+      <div className="rc-keys">
+        <Key
+          icon={<UpdateIcon />}
+          label="Update"
+          state={updateWords(update)}
+          onClick={pressUpdate}
+        />
+      </div>
+      <p className="rc-note">
+        {current ? `This is RIDECORE ${current}.` : 'Updates install in the Android app.'}
+        {update.state === 'latest' ? ' It\'s the newest.' : null}
+        {update.state === 'failed' ? ` ${update.message}.` : null}
+        {update.state === 'needs-permission' ? ' Allow RIDECORE to install apps, then come back.' : null}
+      </p>
+      {release && update.state !== 'failed' ? (
+        <>
+          <h4 className="rc-update-head">New in {release.version}{release.sizeBytes > 0 ? ` · ${bytes(release.sizeBytes)}` : ''}</h4>
+          {release.notes.length > 0 ? (
+            <ul className="rc-update-notes">
+              {release.notes.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          ) : null}
+        </>
       ) : null}
     </>
   );

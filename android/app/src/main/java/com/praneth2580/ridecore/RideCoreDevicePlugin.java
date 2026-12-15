@@ -29,7 +29,15 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * RIDECORE on a phone kept for it alone: the screen layout the rider picked, held
@@ -46,6 +54,13 @@ public class RideCoreDevicePlugin extends Plugin {
     private static final String LAYOUT = "layout";
     /** App icons are drawn this many dp across: sharp at the size the drawer shows them. */
     private static final int ICON_DP = 56;
+    /** Short links resolveLink follows: Google Maps' share links, nothing else. */
+    private static final Pattern SHORT_HOST = Pattern.compile("^(maps\\.app\\.goo\\.gl|goo\\.gl|g\\.co)$");
+    /** A long Google Maps link in a page that answered instead of redirecting. */
+    private static final Pattern MAPS_IN_PAGE = Pattern.compile("https://(?:www\\.|maps\\.)?google\\.[a-z.]+/maps[^\"'<>\\s]*");
+    private static final int MAX_REDIRECTS = 8;
+    /** Set on a share intent once it's been taken, so a restarted activity doesn't take it twice. */
+    private static final String SHARE_TAKEN = "com.praneth2580.ridecore.SHARE_TAKEN";
 
     private RideCoreMedia media;
     private RideCoreStatus status;
@@ -252,12 +267,115 @@ public class RideCoreDevicePlugin extends Plugin {
         }
     }
 
-    /** Home pressed with RIDECORE as the home screen: the web side goes back to the dash. */
+    /**
+     * Home pressed with RIDECORE as the home screen: the web side goes back to the dash.
+     * Text shared to RIDECORE (Google Maps' Share): the web side reads the link in it.
+     */
     @Override
     protected void handleOnNewIntent(Intent intent) {
         super.handleOnNewIntent(intent);
         if (intent != null && Intent.ACTION_MAIN.equals(intent.getAction()) && intent.hasCategory(Intent.CATEGORY_HOME)) {
             notifyListeners("home", new JSObject());
+        }
+        String text = sharedText(intent);
+        if (text != null) {
+            intent.putExtra(SHARE_TAKEN, true);
+            JSObject shared = new JSObject();
+            shared.put("text", text);
+            notifyListeners("shared", shared, true);
+        }
+    }
+
+    /** The text shared to RIDECORE that started it, once. */
+    @PluginMethod
+    public void takeShared(PluginCall call) {
+        JSObject result = new JSObject();
+        Intent intent = getActivity() == null ? null : getActivity().getIntent();
+        String text = sharedText(intent);
+        if (text != null) {
+            intent.putExtra(SHARE_TAKEN, true);
+            result.put("text", text);
+        }
+        call.resolve(result);
+    }
+
+    private static String sharedText(Intent intent) {
+        if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction()) || intent.getBooleanExtra(SHARE_TAKEN, false)) return null;
+        CharSequence text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
+        if (text == null || text.length() == 0) return null;
+        CharSequence subject = intent.getCharSequenceExtra(Intent.EXTRA_SUBJECT);
+        return subject == null ? text.toString() : subject + "\n" + text;
+    }
+
+    /**
+     * A Google Maps short link followed, redirect by redirect, to the long link it stands
+     * for, which says where the place or the route is. Only Google's short-link hosts, and
+     * only over https: this fetches nothing else.
+     */
+    @PluginMethod
+    public void resolveLink(PluginCall call) {
+        String start = call.getString("url");
+        if (start == null || !isShortLink(start)) {
+            call.reject("Not a Google Maps short link");
+            return;
+        }
+        new Thread(() -> {
+            try {
+                JSObject result = new JSObject();
+                result.put("url", follow(start));
+                call.resolve(result);
+            } catch (IOException | RuntimeException e) {
+                call.reject("Couldn't open the link: " + (e.getMessage() == null ? "no connection" : e.getMessage()));
+            }
+        }, "ridecore-resolve-link").start();
+    }
+
+    private static boolean isShortLink(String link) {
+        try {
+            URL url = new URL(link);
+            return "https".equals(url.getProtocol()) && SHORT_HOST.matcher(url.getHost().toLowerCase(Locale.ROOT)).matches();
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    private static String follow(String link) throws IOException {
+        String at = link;
+        for (int hop = 0; hop < MAX_REDIRECTS; hop++) {
+            // Out of the short-link hosts: the long link, no need to load Google Maps' page.
+            if (!isShortLink(at)) return at;
+            HttpURLConnection connection = (HttpURLConnection) new URL(at).openConnection();
+            try {
+                connection.setInstanceFollowRedirects(false);
+                connection.setConnectTimeout(10_000);
+                connection.setReadTimeout(10_000);
+                connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) AppleWebKit/537.36 (KHTML, like Gecko) Mobile");
+                int code = connection.getResponseCode();
+                String location = connection.getHeaderField("Location");
+                if (code >= 300 && code < 400 && location != null) {
+                    at = new URL(new URL(at), location).toString();
+                    continue;
+                }
+                if (code != HttpURLConnection.HTTP_OK) throw new IOException("the link said " + code);
+                // Some answer with a page that sends the browser on instead.
+                Matcher match = MAPS_IN_PAGE.matcher(readSome(connection.getInputStream()));
+                if (match.find()) return match.group().replace("\\u003d", "=").replace("\\u0026", "&").replace("&amp;", "&");
+                throw new IOException("it doesn't lead to Google Maps");
+            } finally {
+                connection.disconnect();
+            }
+        }
+        throw new IOException("too many redirects");
+    }
+
+    /** The first 256 KB of a page: enough to find where it sends the browser. */
+    private static String readSome(InputStream in) throws IOException {
+        try (InputStream stream = in) {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buffer = new byte[8192];
+            int read;
+            while (out.size() < 256 * 1024 && (read = stream.read(buffer)) != -1) out.write(buffer, 0, read);
+            return new String(out.toByteArray(), StandardCharsets.UTF_8);
         }
     }
 

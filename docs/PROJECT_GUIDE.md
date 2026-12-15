@@ -278,6 +278,7 @@ Under it, "Past rides", with how many and how far in all on the right (`rideTota
 | `Page.tsx` | One screen: a small centred title, an optional line under it (`subTone="live"` makes it red), an optional `top` that stays put (the search field), and the body. `fill` makes it exactly one screen, its body scrolling inside. `handle` puts a "Dash" grip on the edge toward the dash (Settings: bottom, Apps: top), outside the body, so a swipe on it goes back however long the list; a tap does too. |
 | `Recorder.tsx` | The ride recorder's face, and once paused its Save ride and Discard keys, on the Rides screen. |
 | `HoldButton.tsx` | A key for what can't be undone: held `HOLD_MS` (1 s), a bar filling as it's held; a tap does nothing. Pressed with no pointer (the handlebar's OK, a keyboard), a second press within 3 s confirms ("Press again"). |
+| `LinkOffer.tsx` | A Google Maps link shared or pasted: "From Google Maps", where it goes and through where, and three keys: Ride there (`planTo` with the stops), Save (a place into recent places, or a route with stops as a saved trip via `saveTrip`), Not now. While it reads: "Reading the link…"; if it can't, why, and Close. |
 | `Locked.tsx` | A screen kept for a stop while riding: a lock, a few words ("Stop to change settings"), the keys that stay. |
 | `Key.tsx` | A device key: an icon, a word or two and a state, lit lime when on. `on` makes it a switch; `steps` draws rising bars beside the state for a setting with a few values. Without either it's an action key. Each key is a CSS container: its label is sized from its width (the longest word on a key, "Mounted", is 4.4 em in Lexend, so words never break), and on Settings, where keys share the page's height, from its height too. |
 | `Toggle.tsx` | A whole-row on/off switch with a hint. Only used for Expressways in the route panel. |
@@ -300,6 +301,9 @@ Under it, "Past rides", with how many and how far in all on the right (`rideTota
 | File | What it does | Test |
 |---|---|---|
 | `dash.ts` | What the dash shows (`DashShows`, one flag per part). `loadDashShows()` starts with everything on and keeps only valid saved flags, so a part added later shows by default. | `dash.test.ts` |
+| `gmaps.ts` | Google Maps links: `findMapsLink()` picks one out of shared text, `isShortLink()` says it must be followed first, `readMapsLink()` reads a long one (directions with their stops, a place, a search, `?q=`, `?api=1&destination=…&waypoints=…`, `daddr=… to:…`, a spot, `geo:`) into a destination and stops in order, the start left out. Coordinates come from the link where it has them (`!1d!2d` for a route's named stops, `!3d!4d` for a place). | `gmaps.test.ts` |
+| `link.ts` | `readShared()`: shared or pasted text → the route in its Maps link, as trip stops: a short link followed by `device.resolveLink`, places the link only names searched (`searchPlaces`, nearest first). | — |
+| `update.ts` | Settings → Updates: checks `download/latest.json` on RIDECORE's website, then downloads the APK with progress and opens Android's installer through TrailCompass's `AppUpdater` plugin (waiting for "Install unknown apps" if needed). `useUpdate()`, `pressUpdate()`, `updateWords()`. | `update.test.ts` |
 | `recent.ts` | Recent places: newest first, at most `RECENT_MAX` (6). Going to a place again moves it to the front; the same name within about 50 m is the same place. `stopFor()` turns one into a trip destination. | `recent.test.ts` |
 | `turns.ts` | `upcomingTurns()`: the turns still ahead, each with its distance from the rider (the next one's countdown, plus each instruction's leg after it). Still gives the next turn when it isn't on the route passed in (just after a reroute). | `turns.test.ts` |
 | `media.ts` | What plays, wherever from. Follows the phone's music (`followMedia()`: the plugin's `media` event, and a fresh read on resume) and remembers which source was used last. `nowPlaying()` picks the one to show: the radio while it plays or tunes in, else the phone's while it plays, with both paused the one used last, else whichever there is. One plays at a time: `playStation()` pauses the phone's music, and the phone starting to play (from its app or a headset) pauses the radio. `togglePlay()`, `skip()` and `canSkip()` drive the player keys; the radio's next and back step through the list the station was picked from. Hooks: `usePhoneMedia()`, `useRadio()`, `useNowPlaying()`. | `media.test.ts` |
@@ -342,6 +346,9 @@ Under it, "Past rides", with how many and how far in all on the right (`rideTota
 | `status` event | The connection or the headset changed (network and audio-device callbacks, settled for 300 ms). The signal level isn't pushed: the web side reads it again every 15 s while the dash shows (`usePhoneStatus`). |
 | `getCutout()` | The camera's cut-out, each side in CSS pixels (`displayCutout` insets over the screen density; from Android 15 the system bars' insets too, which are 0 while hidden). |
 | `cutout` event | The cut-out moved, as the phone turned. |
+| `takeShared()` | The text shared to RIDECORE that started it (a `SEND` intent, `text/plain`: Google Maps' Share), once: the intent is marked taken, so a restarted activity doesn't offer it again. |
+| `shared` event | Text shared while RIDECORE runs, from `handleOnNewIntent`; kept until a listener is there. |
+| `resolveLink({ url })` | Follows a Google Maps short link (`maps.app.goo.gl`, `goo.gl/maps`, `g.co`; https only, nothing else) redirect by redirect on a background thread, stopping at the first link off those hosts. A page that answers instead of redirecting is searched for a long Maps link. |
 
 **Full screen.** The plugin hides both system bars with `WindowInsetsControllerCompat` (`BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE`: a swipe in from an edge shows them over the page for a moment). It hides them in `load()`, on resume, after `setLayout`, and whenever the window gets focus back (the notification shade, a permission dialog). It reads the cut-out from an insets listener on the WebView that still passes the insets on to the WebView's own handling.
 
@@ -357,6 +364,7 @@ The plugin starts `RideCoreMedia` in `load()`, starts it again and sends a `medi
 - A second intent filter on `MainActivity` (`MAIN` with `HOME` and `DEFAULT`), so RIDECORE can be picked as the home app. TrailCompass's own launcher filter is untouched.
 - A `<queries>` entry for launcher activities, without which Android 11 and later hide other apps from `listApps()`.
 - The `RideCoreMediaListener` service, exported, guarded by `BIND_NOTIFICATION_LISTENER_SERVICE`, with the `NotificationListenerService` intent filter.
+- A `SEND` intent filter (`text/plain`) on `MainActivity`, so Google Maps' Share lists RIDECORE.
 
 The Java package stays `com.praneth2580.trailcompass` for TrailCompass's files so they merge as they are; RIDECORE's own Java lives in `com.praneth2580.ridecore`. Only the app ID changed ([ridecore/README.md → Where RIDECORE edits TrailCompass's files](../ridecore/README.md#where-ridecore-edits-trailcompasss-files)).
 

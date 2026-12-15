@@ -46,6 +46,14 @@
                 android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
                 android:resource="@xml/ridecore_usb_module" />
 
+            <!-- RIDECORE: a place or route shared from Google Maps (its Share button)
+                 opens in RIDECORE, to ride there or save it (src/ridecore/gmaps.ts). -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+
         </activity>
 
         <provider

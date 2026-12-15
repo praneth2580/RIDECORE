@@ -9,7 +9,9 @@ import { compassService } from '../services/compass.service';
 import { locationService } from '../services/location.service';
 import { mapService } from '../services/map.service';
 import { navigationService } from '../services/navigation.service';
+import { routeLibrary } from '../services/route-library.service';
 import { tripPlanner } from '../services/trip-planner.service';
+import { offlineRoutingAdapter } from '../routing/offline-adapter';
 import { ROUTING_PROFILES, type RoutingProfileId } from '../routing/routing-profiles';
 import type { Coordinate } from '../routing/routing-adapter';
 import type { SavedRoute } from '../types/route';
@@ -37,7 +39,6 @@ export { mapPackService, type MapPackMeta } from '../services/map-pack.service';
 export { searchPlaces } from '../services/place-search.service';
 export { formatDuration, formatKm } from '../services/ride-format';
 export { rideLogService, type LiveRide } from '../services/ride-log.service';
-export { routeLibrary } from '../services/route-library.service';
 export { voiceGuidance } from '../services/voice-guidance.service';
 export { createTripStop } from '../types/trip-stop';
 export { mapTheme } from '../theme/map-theme';
@@ -48,7 +49,7 @@ export { ROUTING_PROFILES, type RoutingProfileId };
 export type { CompassReading, GpsFix, NavigationState } from '../types/navigation';
 export type { PlaceHit, TripStop } from '../types/trip-stop';
 export type { SavedRoute } from '../types/route';
-export { compassService, locationService, mapService, navigationService, tripPlanner };
+export { compassService, locationService, mapService, navigationService, routeLibrary, tripPlanner };
 
 /** Bumped by every plan and every end, so a slow plan can't land after either. */
 let planToken = 0;
@@ -126,25 +127,29 @@ async function startPoint(): Promise<Coordinate> {
 }
 
 /**
- * Plans a route from here to a place. Resolves to an error message, or null when
- * the routes are on offer (navigation state "choosing") or the plan was superseded.
+ * Plans a route from here to a place, through `via` in order if given (a shared Google
+ * Maps route). Resolves to an error message, or null when the routes are on offer
+ * (navigation state "choosing") or the plan was superseded.
  */
-export async function planTo(stop: TripStop): Promise<string | null> {
+export async function planTo(stop: TripStop, via: TripStop[] = []): Promise<string | null> {
   const token = ++planToken;
+  const waypoints = via.map((one) => one.coordinate);
   // A saved trip, once offered, leaves its own route type behind in the engine.
   navigationService.setProfile(getRouteOptions().profile);
   tripPlanner.setDestination(stop);
+  for (const one of via) tripPlanner.addStop(one);
   mapService.setDestination(stop.coordinate);
   mapService.clearItineraryStops();
+  if (via.length > 0) mapService.setItineraryStops(via);
   navigationService.setDestination(stop.coordinate);
-  navigationService.setWaypoints([]);
+  navigationService.setWaypoints(waypoints);
   navigationService.cancelPlanning();
   navigationService.showPlanning('Getting GPS…');
   try {
     const start = await startPoint();
     if (token !== planToken) return null;
     mapService.centerOn(start);
-    const result = await navigationService.planRoute(start, stop.coordinate, []);
+    const result = await navigationService.planRoute(start, stop.coordinate, waypoints);
     if (token !== planToken || result !== 'error') return null;
     return navigationService.getState().message ?? 'Could not plan the route';
   } catch (e) {
@@ -152,6 +157,32 @@ export async function planTo(stop: TripStop): Promise<string | null> {
     navigationService.cancelPlanning();
     return e instanceof Error ? e.message : 'Could not plan the route';
   }
+}
+
+/**
+ * Saves a trip from here to a place, through `via`, without showing it: planned with
+ * the rider's route options and kept among the saved trips (Go → Saved trips), where
+ * one tap rides it. Resolves to the saved trip.
+ */
+export async function saveTrip(name: string, stop: TripStop, via: TripStop[] = []): Promise<SavedRoute> {
+  const start = await startPoint();
+  const options = getRouteOptions();
+  const waypoints = via.map((one) => one.coordinate);
+  const route = await offlineRoutingAdapter.calculateRoute(start, stop.coordinate, {
+    waypoints,
+    profile: options.profile,
+    allowExpressways: options.expressways,
+  });
+  return routeLibrary.saveFromCalculated(route, name, {
+    start,
+    end: stop.coordinate,
+    waypoints,
+    places: {
+      end: stop.name,
+      endNotes: stop.notes,
+      stops: via.map((one) => ({ name: one.name, kind: 'manual' as const, notes: one.notes })),
+    },
+  });
 }
 
 /** Ends the trip, planned or under way: route, destination and stops all go. */
